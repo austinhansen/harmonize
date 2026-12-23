@@ -21,10 +21,12 @@ export function tree(h) {
 // Light and shaded side. Neighbours get different greys, so overlapping mountains stay distinct.
 const ROCK = [['#93a3ad', '#6c7d8a'], ['#b3bfc4', '#8796a0'], ['#76899a', '#546675']];
 
+const HALF_WIDTH = [0, 24, 31, 38];
+
 export function mountain(h, tone = 0) {
   const [light, shade] = ROCK[tone % ROCK.length];
   const y = [0, 26, 44, 64][h];
-  const w = [0, 24, 31, 38][h];
+  const w = HALF_WIDTH[h];
   const cap = y * 0.34;
   const s = (w * cap) / y;
   const outline = `M${-w} 0L-3 ${-y + 2}Q0 ${-y - 1} 3 ${-y + 2}L${w} 0`;
@@ -75,6 +77,19 @@ function wave(W, y, size, phase) {
   return d;
 }
 
+// Height of the main hill's edge, `f` of the way across. Matches the `c.hill` path in scene().
+function hillEdge(f) {
+  const curve = (t, a, b, c) => (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * c;
+  if (f > 0.48) return curve((f - 0.48) / 0.52, 128, 144, 122);
+  return curve((Math.sqrt(0.1936 + 0.16 * f) - 0.44) / 0.08, 132, 112, 128);
+}
+
+// Where a mountain's base goes so the hill covers all of it: just under the lowest ground it spans.
+function footing(x, halfWidth, W) {
+  const edges = [-1, -0.5, 0, 0.5, 1].map((s) => hillEdge(Math.min(1, Math.max(0, (x + s * halfWidth) / W))));
+  return Math.max(...edges) + 2;
+}
+
 /**
  * A player's landscape. `W` is the width for a height of 220, so it can fill any shape of box.
  * `titled` keeps the birds below a heading laid over the sky.
@@ -86,9 +101,11 @@ export function scene(player, side, seat, W, seen, titled) {
   const add = (key, x, y, shape, scale = 1) => items.push({ key, x, y, shape, scale });
   const inset = (f, pad) => pad + f * (W - pad * 2);
 
-  let back = 0;
   [3, 2, 1].forEach((h) => {
-    for (let i = 0; i < player.mountains[h - 1]; i++) add(`m${h}-${i}`, inset(spread(i, 0.16 + h * 0.21), 24), 126 + (3 - h) * 3 + (back++ % 2), mountain(h, i + h), 1.05);
+    for (let i = 0; i < player.mountains[h - 1]; i++) {
+      const x = inset(spread(i, 0.16 + h * 0.21), 24);
+      add(`m${h}-${i}`, x, footing(x, HALF_WIDTH[h] * 1.05, W), mountain(h, i + h), 1.05);
+    }
   });
   const land = [];
   const put = (key, x, y, shape, scale) => land.push({ key, x, y, shape, scale });
