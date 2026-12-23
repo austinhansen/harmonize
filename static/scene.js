@@ -2,12 +2,13 @@
 // (0,0), so the same tree works as a small icon and as part of a player's landscape.
 
 // Each seat at the table gets a corner of the Harmonies world: the game's own artwork
-// behind the drawn tokens, on ground tiers coloured to belong to it.
+// behind the drawn tokens, on ground tiers coloured to belong to it. `lettering` is the band of
+// the picture's height that the game's name is printed across.
 export const SKIES = [
-  { name: 'savanna', img: '/assets/sky-0.webp', anchor: 'Mid', theme: '#e3c56a', far: '#b3964f', hill: '#8d7a40', near: '#6b6236', bird: '#6b3247' },
+  { name: 'savanna', img: '/assets/sky-0.webp', anchor: 'Mid', lettering: [0.08, 0.235], theme: '#e3c56a', far: '#b3964f', hill: '#8d7a40', near: '#6b6236', bird: '#6b3247' },
   { name: 'pond', img: '/assets/sky-1.webp', anchor: 'Mid', theme: '#2a4034', far: '#31504a', hill: '#27443f', near: '#1d3531', bird: '#d8e6cf' },
   { name: 'woodland', img: '/assets/sky-2.webp', anchor: 'Mid', theme: '#b86345', far: '#8f5a3f', hill: '#704832', near: '#553729', bird: '#3a2317' },
-  { name: 'riverbank', img: '/assets/sky-0.webp', anchor: 'Max', theme: '#416795', far: '#5f7b8c', hill: '#48647a', near: '#375063', bird: '#cfe4e0' },
+  { name: 'riverbank', img: '/assets/sky-0.webp', anchor: 'Max', lettering: [0.08, 0.235], theme: '#416795', far: '#5f7b8c', hill: '#48647a', near: '#375063', bird: '#cfe4e0' },
 ];
 
 export function tree(h) {
@@ -91,6 +92,28 @@ function footing(x, halfWidth, W) {
   return Math.max(...edges) + 2;
 }
 
+// The far hill's highest point: anything in the sky lower than this is partly hidden by the hills.
+const HILLTOP = 100;
+
+/**
+ * The artwork behind a landscape `W` wide. The pictures are 16:9, so in a wider box only a band
+ * of the picture shows. A name printed on the picture is shown whole above the hills or kept out
+ * of view, never cut through.
+ */
+function sky(c, W) {
+  const H = (W * 9) / 16;
+  if (H <= 220) return `<image href="${c.img}" width="${W}" height="220" preserveAspectRatio="xMidY${c.anchor} slice"/>`;
+  const shown = 220 / H;
+  let top = { Min: 0, Mid: (1 - shown) / 2, Max: 1 - shown }[c.anchor];
+  if (c.lettering) {
+    const [from, to] = c.lettering;
+    const hidden = top >= to || top + shown <= from;
+    const clear = top <= from && (to - top) * H <= HILLTOP;
+    if (!hidden && !clear) top = to * H <= HILLTOP ? 0 : to;
+  }
+  return `<image href="${c.img}" y="${(-top * H).toFixed(1)}" width="${W}" height="${H.toFixed(1)}" preserveAspectRatio="none"/>`;
+}
+
 /**
  * A player's landscape. `W` is the width for a height of 220, so it can fill any shape of box.
  * `titled` keeps the birds below a heading laid over the sky.
@@ -145,7 +168,7 @@ export function scene(player, side, seat, W, seen, titled) {
   const veil = `veil-${c.name}-${W}`;
   return `<svg class="scene" viewBox="0 0 ${W} 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs><linearGradient id="${veil}" x2="0" y2="1"><stop stop-color="${c.near}" stop-opacity="0"/><stop offset=".6" stop-color="${c.near}" stop-opacity=".3"/><stop offset="1" stop-color="${c.near}" stop-opacity=".65"/></linearGradient></defs>
-    <image href="${c.img}" width="${W}" height="220" preserveAspectRatio="xMidY${c.anchor} slice"/>
+    ${sky(c, W)}
     <rect width="${W}" height="220" fill="url(#${veil})"/>
     <path d="M0 116Q${W * 0.14} 84 ${W * 0.3} 108T${W * 0.62} 100T${W} 106V220H0Z" fill="${c.far}"/>
     ${items.map(draw).join('')}

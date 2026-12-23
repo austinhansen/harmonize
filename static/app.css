@@ -78,6 +78,24 @@ button { cursor: pointer; border: 0; touch-action: manipulation; -webkit-tap-hig
 .quiet { min-height: 2.75rem; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .25em; }
 
 /* Score entry */
+/* The tabs and the player's landscape stay at the top while the score sections scroll under them,
+   so each change shows up in the picture right away. */
+.pinned { position: sticky; top: 0; z-index: 5; }
+.pinned .hero .picture {
+  height: clamp(9rem, 24vh, 15rem);
+  /* A torn-paper bottom edge: the section scrolling underneath shows through the gaps. */
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), 91% calc(100% - 5px), 81% calc(100% - 1px), 71% calc(100% - 4px), 60% calc(100% - 10px), 49% calc(100% - 13px), 39% calc(100% - 11px), 29% calc(100% - 5px), 19% 100%, 9% calc(100% - 3px), 0 calc(100% - 9px));
+}
+/* The first section tucks up under the torn edge, so its gaps show that section, not the page. */
+.pinned + .layer { margin-top: -1rem; padding-top: 1.6rem; }
+.pinned + .layer .edge { display: none; }
+/* Keep a field reached with Tab or the keyboard's next key out from under the pinned parts. */
+html:has(.pinned) { scroll-padding-block: calc(4.25rem + clamp(9rem, 24vh, 15rem)) 6rem; }
+/* Too short to pin the picture as well (a phone turned sideways): only the tabs stay put. */
+@media (max-height: 32rem) {
+  .pinned { display: contents; }
+  html:has(.pinned) { scroll-padding-block: 4.5rem 6rem; }
+}
 .players { position: sticky; top: 0; z-index: 5; display: flex; background: var(--sky); padding: env(safe-area-inset-top) .4rem 0; color: var(--on-sky); }
 .players button { flex: 1; min-width: 0; min-height: 3.6rem; padding: .35rem .3rem; background: none; line-height: 1.2; border-bottom: 4px solid transparent; }
 .players .back { flex: 0 0 2.75rem; }

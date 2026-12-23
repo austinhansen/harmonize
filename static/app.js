@@ -145,11 +145,13 @@ function renderEntry() {
 
   app.innerHTML = `
     <div class="entry" data-seat="${i}">
+      <div class="pinned">
       <nav class="players" aria-label="Players">
         <button type="button" class="back" data-do="setup" aria-label="Back to game setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         ${playing().map((_, n) => `<button type="button" data-player-tab="${n}" data-seat="${n}" ${n === i ? 'aria-current="true"' : ''}><span>${esc(nameOf(n))}</span><b data-total="${n}">0</b></button>`).join('')}
       </nav>
       <header class="hero"><div class="picture" data-scene="${i}" data-live="1"></div></header>
+      </div>
       ${layer('mountains', 'Mountains', 'Leave out any mountain with no other mountain next to it.', heights('mountains', mountain, 'Mountain'))}
       ${layer('trees', 'Trees', 'Count the ones with a green top.', heights('trees', tree, 'Tree'))}
       ${layer('fields', 'Fields', 'A field is a group of 2 or more yellow tokens, whatever its size.', single(icon(field(), 60, 36), 'Separate fields', '5 points each', 'fields', 11))}
