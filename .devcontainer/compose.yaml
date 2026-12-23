@@ -1,0 +1,6 @@
+# In the dev container the app service is just a workspace: run dev/watch.sh in its terminal.
+# VS Code forwards the port itself.
+services:
+  app:
+    command: sleep infinity
+    ports: !reset []

@@ -1,0 +1,13 @@
+{
+  "name": "Wildtally",
+  "dockerComposeFile": ["../dev/compose.yaml", "compose.yaml"],
+  "service": "app",
+  "workspaceFolder": "/workspaces/wildtally",
+  "remoteUser": "vscode",
+  "postCreateCommand": "cargo fetch",
+  "forwardPorts": [4280],
+  "portsAttributes": { "4280": { "label": "Wildtally", "onAutoForward": "notify" } },
+  "customizations": {
+    "vscode": { "extensions": ["rust-lang.rust-analyzer", "tamasfe.even-better-toml"] }
+  }
+}

@@ -1,0 +1,11 @@
+# Run Wildtally: docker compose up -d --build, then open http://localhost:4280
+services:
+  wildtally:
+    build: .
+    image: wildtally
+    ports:
+      - "${WILDTALLY_PORT:-4280}:4280"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped

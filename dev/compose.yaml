@@ -1,0 +1,25 @@
+# Development: rebuilds and restarts Wildtally on every save. Only needs Docker.
+#   docker compose -f dev/compose.yaml up --build
+# The VS Code dev container uses this same service as its workspace.
+name: wildtally-dev
+
+services:
+  app:
+    build: .
+    image: wildtally-dev
+    command: ["dev/watch.sh"]
+    init: true
+    working_dir: /workspaces/wildtally
+    ports:
+      - "${WILDTALLY_PORT:-4280}:4280"
+    environment:
+      CARGO_TARGET_DIR: /cargo-target
+    volumes:
+      - ..:/workspaces/wildtally
+      # Linux build output stays in a volume: faster on macOS, and separate from ./target.
+      - cargo-target:/cargo-target
+      - cargo-registry:/usr/local/cargo/registry
+
+volumes:
+  cargo-target:
+  cargo-registry:
