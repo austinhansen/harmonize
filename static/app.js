@@ -197,8 +197,8 @@ function renderResults() {
   const best = scores[winners[0]].total;
   const headline = needs_cubes ? `${listOf(tied.map(nameOf))} are tied` : winners.length > 1 ? `${listOf(winners.map(nameOf))} share the win` : `${nameOf(winners[0])} wins`;
   const byCubes = tied.length && !needs_cubes && winners.length === 1;
-  // The tied players' cube counts are in and level as well.
-  const levelOnCubes = tied.length && !needs_cubes && winners.length > 1;
+  // The tied players' cube counts are in and level as well (and not all still at 0).
+  const levelOnCubes = tied.length && !needs_cubes && winners.length > 1 && state.players[winners[0]].cubes > 0;
   const rows = [
     ['mountains', 'Mountains', mountain(2), 66, 50], ['trees', 'Trees', tree(2), 40, 60], ['fields', 'Fields', field(), 56, 30], ['buildings', 'Buildings', house(), 40, 40],
     ['water', state.side === 'A' ? 'River' : 'Islands', state.side === 'A' ? river() : island(), 60, 36], ['animals', 'Animals', null],
