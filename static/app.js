@@ -208,7 +208,6 @@ function renderResults() {
   app.innerHTML = `
     <div class="results" data-seat="${winners[0]}">
       <header class="hero"><div class="picture" data-scene="${winners[0]}"></div>
-        <img class="mascot" src="/assets/animal-fennec.webp" alt="">
         <div class="title"><h1>${esc(headline)}</h1><p>${points(best)}${byCubes ? ', with the most animal cubes' : ''}</p></div></header>
       <div class="sheet">${edge()}<div class="inner">
         ${tied.length ? `<section class="tiebreak"><h2>Break the tie</h2><p>The tied player with the most animal cubes on their board wins. If that's level too, they share it.</p>

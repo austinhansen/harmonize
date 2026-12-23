@@ -99,14 +99,6 @@ fn app() -> Router {
             asset!("assets/animal-bird.webp", "image/webp", "max-age=31536000"),
         )
         .route(
-            "/assets/animal-fennec.webp",
-            asset!(
-                "assets/animal-fennec.webp",
-                "image/webp",
-                "max-age=31536000"
-            ),
-        )
-        .route(
             "/fonts/grandstander.woff2",
             asset!("fonts/grandstander.woff2", "font/woff2", "max-age=31536000"),
         )
