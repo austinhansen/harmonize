@@ -104,7 +104,7 @@ function renderSetup() {
     <form class="setup" id="setup">
       ${edge('valley')}
       <div class="inner">
-        <div class="intro"><h1>Harmonize</h1><p>Add up your Harmonies scores</p></div>
+        <h1 class="unseen">Harmonize</h1>
         <fieldset><legend>How many players?</legend>
           <div class="pick count">${[2, 3, 4].map((n) => `<label><input type="radio" name="count" value="${n}" ${state.count === n ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>
         </fieldset>
