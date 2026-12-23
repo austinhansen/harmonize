@@ -88,7 +88,7 @@ async fn main() {
     let listener = tokio::net::TcpListener::bind((Ipv4Addr::UNSPECIFIED, port))
         .await
         .unwrap_or_else(|e| panic!("can't listen on port {port}: {e}"));
-    println!("Wildtally is running at http://localhost:{port}");
+    println!("Harmonize is running at http://localhost:{port}");
     axum::serve(listener, app()).with_graceful_shutdown(stopped()).await.expect("server failed");
 }
 

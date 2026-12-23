@@ -2,7 +2,8 @@ import { SKIES, bird, field, house, icon, island, mountain, river, scene, spirit
 
 const app = document.getElementById('app');
 const offline = document.getElementById('offline');
-const KEY = 'wildtally';
+const KEY = 'harmonize';
+const OLD_KEY = 'wildtally'; // the app's first name: picks up scores saved before the rename
 
 const blankScores = () => ({ trees: [0, 0, 0], mountains: [0, 0, 0], fields: 0, buildings: 0, river: 0, islands: 1, animals: [], spirit: 0, cubes: null });
 const blankPlayer = () => ({ name: '', ...blankScores() });
@@ -10,7 +11,7 @@ const blankPlayer = () => ({ name: '', ...blankScores() });
 // Four seats are always kept, so dropping to two players and back loses nothing.
 let state = { view: 'setup', count: 2, active: 0, side: 'A', spirits: false, players: [0, 1, 2, 3].map(blankPlayer) };
 try {
-  const saved = JSON.parse(localStorage.getItem(KEY));
+  const saved = JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY));
   if (saved?.players?.length === 4) state = { ...state, ...saved, players: saved.players.map((p) => ({ ...blankPlayer(), ...p })) };
 } catch { /* unreadable or blocked storage: start fresh */ }
 
@@ -97,7 +98,7 @@ function renderSetup() {
   app.innerHTML = `
     <header class="hero" data-seat="0">
       <div class="picture" data-scene="0" data-demo="1"></div>
-      <div class="title"><h1>Wildtally</h1><p>Add up your Harmonies scores</p></div>
+      <div class="title"><h1>Harmonize</h1><p>Add up your Harmonies scores</p></div>
     </header>
     <form class="setup" id="setup">
       ${edge()}

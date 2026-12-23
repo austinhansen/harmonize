@@ -1,5 +1,5 @@
 [package]
-name = "wildtally"
+name = "harmonize"
 version = "0.1.0"
 edition = "2024"
 description = "End-of-game score calculator for the board game Harmonies"

@@ -1,4 +1,4 @@
-# Wildtally
+# Harmonize
 
 An end-of-game score calculator for the board game Harmonies, for 2 to 4 players. Each player's
 scores grow a paper-cut landscape as they're entered.
@@ -12,7 +12,7 @@ or a reload loses nothing. The server stores nothing.
     docker compose up -d --build
 
 Open <http://localhost:4280>, or use this computer's address from a phone on the same network.
-Set `WILDTALLY_PORT` to use another port.
+Set `HARMONIZE_PORT` to use another port.
 
 ## Work on it
 
@@ -31,6 +31,6 @@ With Rust installed, `cargo run` and `cargo test` work too.
 - `src/main.rs`: the web server. Everything in `static/` is built into the binary.
 - `static/scene.js`: the illustrations, drawn in code.
 
-Wildtally is an unofficial fan tool. Harmonies belongs to its publisher, Libellud; none of its
+Harmonize is an unofficial fan tool. Harmonies belongs to its publisher, Libellud; none of its
 artwork is used here. The fonts, Grandstander and Figtree, are under the SIL Open Font License
 (see `static/fonts`).

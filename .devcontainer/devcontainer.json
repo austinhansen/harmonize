@@ -1,12 +1,12 @@
 {
-  "name": "Wildtally",
+  "name": "Harmonize",
   "dockerComposeFile": ["../dev/compose.yaml", "compose.yaml"],
   "service": "app",
-  "workspaceFolder": "/workspaces/wildtally",
+  "workspaceFolder": "/workspaces/harmonize",
   "remoteUser": "vscode",
   "postCreateCommand": "cargo fetch",
   "forwardPorts": [4280],
-  "portsAttributes": { "4280": { "label": "Wildtally", "onAutoForward": "notify" } },
+  "portsAttributes": { "4280": { "label": "Harmonize", "onAutoForward": "notify" } },
   "customizations": {
     "vscode": { "extensions": ["rust-lang.rust-analyzer", "tamasfe.even-better-toml"] }
   }

@@ -1,10 +1,10 @@
-# Run Wildtally: docker compose up -d --build, then open http://localhost:4280
+# Run Harmonize: docker compose up -d --build, then open http://localhost:4280
 services:
-  wildtally:
+  harmonize:
     build: .
-    image: wildtally
+    image: harmonize
     ports:
-      - "${WILDTALLY_PORT:-4280}:4280"
+      - "${HARMONIZE_PORT:-4280}:4280"
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
