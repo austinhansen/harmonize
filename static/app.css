@@ -128,7 +128,12 @@ html:has(.pinned) { scroll-padding-block: calc(4.25rem + clamp(9rem, 24vh, 15rem
 .stepper button:active { background: var(--marigold); }
 .stepper button:disabled { background: #f0e4cd; color: #a08d6d; cursor: default; }
 .stepper input { width: 2.9rem; border: 0; background: none; text-align: center; font: 800 1.45rem/1 var(--display); padding: .25rem 0 0; }
-.stepper :focus-visible { outline: 3px solid var(--ink); outline-offset: -2px; border-radius: 1.4rem; }
+.stepper button:focus-visible { outline: 3px solid var(--ink); outline-offset: -2px; box-shadow: none; }
+/* Typing a number rings the whole counter: a ring around the number alone is wider than the gap
+   between the buttons and runs into them. */
+.stepper input:focus-visible { outline: none; box-shadow: none; }
+.stepper:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.layer .stepper:has(input:focus-visible) { outline-color: var(--text, #fff); }
 
 .cards { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1.1rem; min-height: 3.25rem; align-items: center; }
 .cards button { display: flex; align-items: center; gap: .4rem; min-height: 3.25rem; padding: 0 .8rem; border-radius: .6rem; background: #f1e6d0; color: #4b2f5c; }
