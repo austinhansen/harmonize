@@ -97,7 +97,10 @@ function renderSetup() {
   app.innerHTML = `
     <header class="hero" data-seat="0">
       <div class="picture"><img class="art" src="/assets/sky-0.webp" alt=""></div>
-      <h1 class="unseen">Harmonize</h1>
+      <div class="title">
+        <img class="logo" src="/assets/logo.webp" alt="Harmonies" width="1200" height="287">
+        <h1>Harmonize</h1><p>Add up your Harmonies scores</p>
+      </div>
     </header>
     <form class="setup" id="setup">
       ${edge()}
