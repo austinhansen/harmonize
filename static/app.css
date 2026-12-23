@@ -10,11 +10,11 @@
   --display: Grandstander, 'Trebuchet MS', sans-serif;
   color-scheme: light;
 }
-/* Each seat's corner of the Harmonies world: savanna, pond, woodland, riverbank. */
+/* Each seat's corner of the Harmonies world: savanna, pond, woodland, canyon. */
 [data-seat='0'] { --sky: #e3c56a; --on-sky: #453b1a; }
 [data-seat='1'] { --sky: #2a4034; --on-sky: #e7efdc; }
 [data-seat='2'] { --sky: #b86345; --on-sky: #fbf3ea; }
-[data-seat='3'] { --sky: #416795; --on-sky: #eef4e0; }
+[data-seat='3'] { --sky: #c46a76; --on-sky: #fdeef0; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }

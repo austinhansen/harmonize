@@ -67,6 +67,10 @@ fn app() -> Router {
             asset!("assets/sky-2.webp", "image/webp", "max-age=31536000"),
         )
         .route(
+            "/assets/sky-3.webp",
+            asset!("assets/sky-3.webp", "image/webp", "max-age=31536000"),
+        )
+        .route(
             "/assets/card-0.webp",
             asset!("assets/card-0.webp", "image/webp", "max-age=31536000"),
         )
