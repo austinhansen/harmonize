@@ -18,14 +18,20 @@ export function tree(h) {
     <path d="M0 ${-t - 3}V${-t - 25}M0 ${-t - 9}l6-6M0 ${-t - 9}l-6-6M0 ${-t - 16}l4-5M0 ${-t - 16}l-4-5" stroke="#a5dc94" stroke-width="1.4" stroke-linecap="round" fill="none"/>`;
 }
 
-export function mountain(h) {
+// Light and shaded side. Neighbours get different greys, so overlapping mountains stay distinct.
+const ROCK = [['#93a3ad', '#6c7d8a'], ['#b3bfc4', '#8796a0'], ['#76899a', '#546675']];
+
+export function mountain(h, tone = 0) {
+  const [light, shade] = ROCK[tone % ROCK.length];
   const y = [0, 26, 44, 64][h];
   const w = [0, 24, 31, 38][h];
   const cap = y * 0.34;
   const s = (w * cap) / y;
-  return `<path d="M${-w} 0L-3 ${-y + 2}Q0 ${-y - 1} 3 ${-y + 2}L${w} 0Z" fill="#93a3ad"/>
-    <path d="M0 ${-y}Q2 ${-y} 3 ${-y + 2}L${w} 0H${w * 0.12}L${-w * 0.1} ${-y * 0.45}Z" fill="#6c7d8a"/>
-    <path d="M${-s} ${-y + cap}L-3 ${-y + 2}Q0 ${-y - 1} 3 ${-y + 2}L${s} ${-y + cap}L${s * 0.4} ${-y + cap * 0.75}L0 ${-y + cap * 1.25}L${-s * 0.45} ${-y + cap * 0.8}Z" fill="#f3f6f3"/>`;
+  const outline = `M${-w} 0L-3 ${-y + 2}Q0 ${-y - 1} 3 ${-y + 2}L${w} 0`;
+  return `<path d="${outline}Z" fill="${light}"/>
+    <path d="M0 ${-y}Q2 ${-y} 3 ${-y + 2}L${w} 0H${w * 0.12}L${-w * 0.1} ${-y * 0.45}Z" fill="${shade}"/>
+    <path d="M${-s} ${-y + cap}L-3 ${-y + 2}Q0 ${-y - 1} 3 ${-y + 2}L${s} ${-y + cap}L${s * 0.4} ${-y + cap * 0.75}L0 ${-y + cap * 1.25}L${-s * 0.45} ${-y + cap * 0.8}Z" fill="#f3f6f3"/>
+    <path d="${outline}" fill="none" stroke="#34434f" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
 }
 
 export function field() {
@@ -82,7 +88,7 @@ export function scene(player, side, seat, W, seen, titled) {
 
   let back = 0;
   [3, 2, 1].forEach((h) => {
-    for (let i = 0; i < player.mountains[h - 1]; i++) add(`m${h}-${i}`, inset(spread(i, 0.16 + h * 0.21), 24), 126 + (3 - h) * 3 + (back++ % 2), mountain(h), 1.05);
+    for (let i = 0; i < player.mountains[h - 1]; i++) add(`m${h}-${i}`, inset(spread(i, 0.16 + h * 0.21), 24), 126 + (3 - h) * 3 + (back++ % 2), mountain(h, i + h), 1.05);
   });
   const land = [];
   const put = (key, x, y, shape, scale) => land.push({ key, x, y, shape, scale });
