@@ -14,6 +14,21 @@ or a reload loses nothing. The server stores nothing.
 Open <http://localhost:4280>, or use this computer's address from a phone on the same network.
 Set `HARMONIZE_PORT` to use another port.
 
+### Install it as an app
+
+Harmonize is a progressive web app: on a phone, use **Add to Home Screen** (Safari's Share menu,
+or Chrome's menu) and it opens full-screen with its own icon. It also opens without a connection;
+totals wait until the server can be reached, and your entries are kept meanwhile. Browsers only
+allow installing over HTTPS, so put it behind an HTTPS reverse proxy (or use
+<http://localhost:4280> on the same computer).
+
+### Link previews
+
+Shared links show a title, description and picture in iMessage, WhatsApp, Slack, Discord and the
+like. Those need the site's full address, which Harmonize fills in from the address each visitor
+used (including `X-Forwarded-Host` and `X-Forwarded-Proto` from a reverse proxy). To fix it to one
+address, set `HARMONIZE_PUBLIC_URL`, for example `https://harmonize.example.com`.
+
 Every push to master also publishes the image to
 `ghcr.io/austinhansen/harmonize` (see `deploy/docker-compose.example.yml`); CI checks formatting,
 clippy and tests with the toolchain pinned in `rust-toolchain.toml`.
@@ -35,6 +50,11 @@ With Rust installed, `cargo run` and `cargo test` work too.
 - `src/main.rs`: the web server. Everything in `static/` is built into the binary.
 - `static/scene.js`: the landscapes, drawn in code over the game's own artwork.
 - `static/fireworks.js`: the fireworks on the results page.
+- `static/manifest.webmanifest` and `static/sw.js`: installing as an app, and opening offline.
+  A test checks that `sw.js` saves every file the page uses.
+- `static/icons/`, `static/share.jpg`: app icons and the link-preview picture, made by
+  `dev/icons/build.sh` from `static/icon.svg` and `dev/icons/`. `static/screenshots/` are shown
+  when installing.
 - `static/assets/`: official Harmonies art from Libellud's press kit and wallpapers — the wordmark,
   the three scene wallpapers and the Crescendo cover art behind the player landscapes, and the
   animal cards.

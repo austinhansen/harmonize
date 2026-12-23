@@ -4,7 +4,7 @@ use std::io::{Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpStream};
 use std::time::Duration;
 
-use axum::http::{HeaderValue, StatusCode, header};
+use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Json, Router};
@@ -30,9 +30,46 @@ macro_rules! asset {
 
 fn app() -> Router {
     Router::new()
+        .route("/", get(index))
         .route(
-            "/",
-            asset!("index.html", "text/html; charset=utf-8", "no-cache"),
+            "/manifest.webmanifest",
+            asset!(
+                "manifest.webmanifest",
+                "application/manifest+json",
+                "no-cache"
+            ),
+        )
+        .route(
+            "/sw.js",
+            asset!("sw.js", "text/javascript; charset=utf-8", "no-cache"),
+        )
+        .route(
+            "/icons/icon-192.png",
+            asset!("icons/icon-192.png", "image/png", "max-age=86400"),
+        )
+        .route(
+            "/icons/icon-512.png",
+            asset!("icons/icon-512.png", "image/png", "max-age=86400"),
+        )
+        .route(
+            "/icons/maskable-512.png",
+            asset!("icons/maskable-512.png", "image/png", "max-age=86400"),
+        )
+        .route(
+            "/icons/apple-touch-icon.png",
+            asset!("icons/apple-touch-icon.png", "image/png", "max-age=86400"),
+        )
+        .route(
+            "/share.jpg",
+            asset!("share.jpg", "image/jpeg", "max-age=86400"),
+        )
+        .route(
+            "/screenshots/scoring.webp",
+            asset!("screenshots/scoring.webp", "image/webp", "max-age=86400"),
+        )
+        .route(
+            "/screenshots/results.webp",
+            asset!("screenshots/results.webp", "image/webp", "max-age=86400"),
         )
         .route(
             "/app.css",
@@ -125,6 +162,58 @@ fn app() -> Router {
         .layer(CompressionLayer::new())
 }
 
+/// The page, with this site's own address filled in: link previews need full URLs.
+async fn index(headers: HeaderMap) -> impl IntoResponse {
+    let public_url = std::env::var("HARMONIZE_PUBLIC_URL").ok();
+    let page = include_str!("../static/index.html").replace(
+        "__ORIGIN__",
+        &escape(&origin(public_url.as_deref(), &headers)),
+    );
+    (
+        [
+            (header::CONTENT_TYPE, "text/html; charset=utf-8"),
+            (header::CACHE_CONTROL, "no-cache"),
+        ],
+        page,
+    )
+}
+
+/// The site's address, like `https://harmonize.example.com`. `HARMONIZE_PUBLIC_URL` wins when
+/// set; otherwise it's the address the page was asked for, including through a reverse proxy.
+fn origin(public_url: Option<&str>, headers: &HeaderMap) -> String {
+    if let Some(url) = public_url.map(str::trim).filter(|u| !u.is_empty()) {
+        return url.trim_end_matches('/').to_string();
+    }
+    let first = |name: &str| {
+        headers
+            .get(name)
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.split(',').next())
+            .map(str::trim)
+    };
+    // Only a plain host name, so a made-up Host header can't put anything else in the page.
+    let host = first("x-forwarded-host")
+        .or_else(|| first("host"))
+        .filter(|h| {
+            !h.is_empty()
+                && h.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || ".-:[]".contains(c))
+        })
+        .unwrap_or("localhost");
+    let scheme = match first("x-forwarded-proto") {
+        Some("https") => "https",
+        _ => "http",
+    };
+    format!("{scheme}://{host}")
+}
+
+fn escape(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('"', "&quot;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+}
+
 async fn score(Json(game): Json<scoring::Game>) -> impl IntoResponse {
     scoring::score(&game)
         .map(Json)
@@ -179,6 +268,73 @@ async fn main() {
 
 #[cfg(test)]
 mod tests {
+    use axum::http::HeaderMap;
+
+    fn headers(pairs: &[(&'static str, &str)]) -> HeaderMap {
+        let mut map = HeaderMap::new();
+        for (name, value) in pairs {
+            map.insert(*name, value.parse().unwrap());
+        }
+        map
+    }
+
+    #[test]
+    fn works_out_the_sites_address() {
+        let origin = super::origin;
+        assert_eq!(
+            origin(None, &headers(&[("host", "192.168.1.178:4280")])),
+            "http://192.168.1.178:4280"
+        );
+        let proxied = headers(&[
+            ("host", "harmonize:4280"),
+            ("x-forwarded-host", "games.example.com"),
+            ("x-forwarded-proto", "https"),
+        ]);
+        assert_eq!(origin(None, &proxied), "https://games.example.com");
+        assert_eq!(
+            origin(Some("https://scores.example.com/"), &proxied),
+            "https://scores.example.com"
+        );
+        assert_eq!(origin(Some(" "), &proxied), "https://games.example.com");
+        let forged = headers(&[("host", "evil.com\"><script>")]);
+        assert_eq!(origin(None, &forged), "http://localhost");
+        assert_eq!(origin(None, &HeaderMap::new()), "http://localhost");
+    }
+
+    /// Every file the page can load is saved for offline use, and every saved file exists.
+    #[test]
+    fn offline_list_matches_the_files() {
+        let sw = include_str!("../static/sw.js");
+        let list = &sw[sw.find("const FILES = [").unwrap()..];
+        let list = &list[..list.find("];").unwrap()];
+        let listed: Vec<&str> = list.split('\'').skip(1).step_by(2).collect();
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("static");
+        for path in &listed {
+            let file = if *path == "/" {
+                "index.html"
+            } else {
+                &path[1..]
+            };
+            assert!(
+                root.join(file).is_file(),
+                "sw.js lists {path}, which isn't in static/"
+            );
+        }
+        for dir in ["assets", "fonts", "icons"] {
+            for entry in std::fs::read_dir(root.join(dir)).unwrap() {
+                let name = entry.unwrap().file_name().into_string().unwrap();
+                if name.ends_with(".txt") {
+                    continue;
+                }
+                let path = format!("/{dir}/{name}");
+                assert!(
+                    listed.contains(&path.as_str()),
+                    "sw.js doesn't save {path} for offline use"
+                );
+            }
+        }
+    }
+
     /// The shape the page sends, including fields it leaves out.
     #[test]
     fn reads_the_pages_json() {

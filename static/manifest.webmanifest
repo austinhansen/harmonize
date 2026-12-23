@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "Harmonize: score calculator for Harmonies",
+  "short_name": "Harmonize",
+  "description": "Add up the end-of-game scores for Harmonies, for 2 to 4 players.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e2cead",
+  "theme_color": "#e3c56a",
+  "categories": ["games", "utilities"],
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/screenshots/scoring.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow", "label": "Scoring a player: the landscape grows as you add trees, mountains and fields" },
+    { "src": "/screenshots/results.webp", "sizes": "1280x800", "type": "image/webp", "form_factor": "wide", "label": "Final standings, with where each player's points came from" }
+  ]
+}

@@ -5,6 +5,10 @@ services:
     image: harmonize
     ports:
       - "${HARMONIZE_PORT:-4280}:4280"
+    environment:
+      # This site's address, like https://harmonize.example.com, for link previews. Left empty,
+      # the address each visitor used is filled in.
+      HARMONIZE_PUBLIC_URL: ${HARMONIZE_PUBLIC_URL:-}
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

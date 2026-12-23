@@ -8,6 +8,11 @@ services:
     ports:
       # host port : container port. The container listens on 4280 (or set PORT).
       - "4280:4280"
+    environment:
+      # This site's public address, for link previews (iMessage, WhatsApp, Slack…), which need
+      # full URLs. Without it, the address each visitor used is filled in, which also works
+      # behind a reverse proxy that sends X-Forwarded-Host and X-Forwarded-Proto.
+      HARMONIZE_PUBLIC_URL: https://harmonize.example.com
     # Harmonize keeps everything in the browser and stores nothing, so it needs no volume.
     read_only: true
     cap_drop: [ALL]

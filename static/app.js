@@ -135,7 +135,7 @@ const counter = (shape, label, note, path, max, min) => `
 
 const layer = (kind, title, help, body, key = kind) => `
   <section class="layer ${kind}">${edge(['trees', 'buildings', 'animals'].includes(kind))}
-    <div class="inner"><div class="head"><h2>${title}</h2><output data-points="${key}">0</output></div><p>${help}</p>${body}</div>
+    <div class="inner"><div class="head"><h2>${title}</h2><output data-points="${key}">–</output></div><p>${help}</p>${body}</div>
   </section>`;
 
 function renderEntry() {
@@ -149,7 +149,7 @@ function renderEntry() {
       <div class="pinned">
       <nav class="players" aria-label="Players">
         <button type="button" class="back" data-do="setup" aria-label="Back to game setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        ${playing().map((_, n) => `<button type="button" data-player-tab="${n}" data-seat="${n}" ${n === i ? 'aria-current="true"' : ''}><span>${esc(nameOf(n))}</span><b data-total="${n}">0</b></button>`).join('')}
+        ${playing().map((_, n) => `<button type="button" data-player-tab="${n}" data-seat="${n}" ${n === i ? 'aria-current="true"' : ''}><span>${esc(nameOf(n))}</span><b data-total="${n}">–</b></button>`).join('')}
       </nav>
       <header class="hero"><div class="picture" data-scene="${i}" data-live="1"></div></header>
       </div>
@@ -164,7 +164,7 @@ function renderEntry() {
         <div class="cards" id="cards"></div>
         <div class="pad">${Array.from({ length: 25 }, (_, n) => `<button type="button" data-card="${n + 1}" aria-label="Add a card worth ${n + 1}">${n + 1}</button>`).join('')}</div>`)}
       ${state.spirits ? layer('spirit', "Nature's Spirit", 'Work out the points from your card. Leave it at 0 if its cube was never placed.', single(icon(spirit(), 60, 46), 'Spirit card', 'Points earned', 'spirit', 200)) : ''}
-      <footer class="bar"><div><span>${esc(nameOf(i))}</span><b data-total="${i}">0</b></div>
+      <footer class="bar"><div><span>${esc(nameOf(i))}</span><b data-total="${i}">–</b></div>
         <button type="button" class="primary" data-do="${last ? 'results' : 'next'}">${last ? 'See results' : `Next: ${esc(nameOf(i + 1))}`}</button></footer>
     </div>`;
   showCards();
@@ -331,3 +331,9 @@ let resizing;
 addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(paintScenes, 120); });
 
 render();
+
+// Lets Harmonize open without a connection and be installed to a home screen. Browsers only allow
+// this over HTTPS (or on localhost).
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch((e) => console.error('offline support unavailable', e));
+}
