@@ -1,12 +1,13 @@
 // Draws the paper-cut landscapes. Every shape is built here from a few paths, standing on
 // (0,0), so the same tree works as a small icon and as part of a player's landscape.
 
-// Each seat at the table gets a time of day.
+// Each seat at the table gets a corner of the Harmonies world: the game's own artwork
+// behind the drawn tokens, on ground tiers coloured to belong to it.
 export const SKIES = [
-  { name: 'dawn', top: '#f7b9a0', low: '#fde3c0', orb: '#fff3cf', far: '#d98f8f', hill: '#3f7d62', near: '#2c6350', bird: '#6b3247' },
-  { name: 'midday', top: '#7cc4dc', low: '#d5eee6', orb: '#fff0a8', far: '#86b3b8', hill: '#4c9160', near: '#33754f', bird: '#1d4757' },
-  { name: 'dusk', top: '#6b4a86', low: '#ef8f7c', orb: '#ffd08a', far: '#8a5480', hill: '#3b6a5e', near: '#27504a', bird: '#2e1a40' },
-  { name: 'night', top: '#152a4a', low: '#3f7f8c', orb: '#eef4e0', far: '#2c5570', hill: '#23584f', near: '#17423f', bird: '#cfe4e0' },
+  { name: 'savanna', img: '/assets/sky-0.webp', anchor: 'Mid', theme: '#e3c56a', far: '#b3964f', hill: '#8d7a40', near: '#6b6236', bird: '#6b3247' },
+  { name: 'pond', img: '/assets/sky-1.webp', anchor: 'Mid', theme: '#2a4034', far: '#31504a', hill: '#27443f', near: '#1d3531', bird: '#d8e6cf' },
+  { name: 'woodland', img: '/assets/sky-2.webp', anchor: 'Mid', theme: '#b86345', far: '#8f5a3f', hill: '#704832', near: '#553729', bird: '#3a2317' },
+  { name: 'riverbank', img: '/assets/sky-0.webp', anchor: 'Max', theme: '#416795', far: '#5f7b8c', hill: '#48647a', near: '#375063', bird: '#cfe4e0' },
 ];
 
 export function tree(h) {
@@ -140,13 +141,12 @@ export function scene(player, side, seat, W, seen, titled) {
     queueMicrotask(() => { seen.clear(); now.forEach((k) => seen.add(k)); });
   }
 
-  const id = `sky-${c.name}`;
-  const orbX = W * 0.8;
-  const glow = player.spirit > 0 ? `<g opacity=".9">${Array.from({ length: 12 }, (_, i) => `<path d="M${orbX} 14V5" transform="rotate(${i * 30} ${orbX} 42)" stroke="${c.orb}" stroke-width="3" stroke-linecap="round"/>`).join('')}</g>` : '';
-  const stars = c.name === 'night' ? Array.from({ length: 16 }, (_, i) => `<circle cx="${(spread(i, 0.1) * W).toFixed(0)}" cy="${8 + ((i * 23) % 70)}" r="${i % 3 ? 1 : 1.6}" fill="#eef4e0"/>`).join('') : '';
+  // The game's own artwork is the sky; a veil of the ground colour blends it into the tiers.
+  const veil = `veil-${c.name}-${W}`;
   return `<svg class="scene" viewBox="0 0 ${W} 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${c.top}"/><stop offset=".62" stop-color="${c.low}"/></linearGradient></defs>
-    <rect width="${W}" height="220" fill="url(#${id})"/>${stars}${glow}<circle cx="${orbX}" cy="42" r="20" fill="${c.orb}"/>
+    <defs><linearGradient id="${veil}" x2="0" y2="1"><stop stop-color="${c.near}" stop-opacity="0"/><stop offset=".6" stop-color="${c.near}" stop-opacity=".3"/><stop offset="1" stop-color="${c.near}" stop-opacity=".65"/></linearGradient></defs>
+    <image href="${c.img}" width="${W}" height="220" preserveAspectRatio="xMidY${c.anchor} slice"/>
+    <rect width="${W}" height="220" fill="url(#${veil})"/>
     <path d="M0 116Q${W * 0.14} 84 ${W * 0.3} 108T${W * 0.62} 100T${W} 106V220H0Z" fill="${c.far}"/>
     ${items.map(draw).join('')}
     <path d="M0 132Q${W * 0.22} 112 ${W * 0.48} 128T${W} 122V220H0Z" fill="${c.hill}"/>

@@ -61,11 +61,10 @@ function paintScenes() {
     const { width, height } = el.getBoundingClientRect();
     if (!height) continue;
     const seat = +el.dataset.scene;
-    const p = el.dataset.demo ? DEMO : { ...state.players[seat], spirit: state.spirits ? state.players[seat].spirit : 0 };
+    const p = { ...state.players[seat], spirit: state.spirits ? state.players[seat].spirit : 0 };
     el.innerHTML = scene(p, state.side, seat, Math.round((220 * width) / height), el.dataset.live ? seen : null, !!el.parentElement.querySelector('.title'));
   }
 }
-const DEMO = { ...blankPlayer(), trees: [2, 3, 3], mountains: [1, 1, 2], fields: 2, buildings: 2, river: 6, islands: 3, animals: [1, 1, 1] };
 
 const stepper = (path, value, label, max, min = 0) => `
   <div class="stepper">
@@ -97,8 +96,11 @@ function renderSetup() {
   const started = hasScores();
   app.innerHTML = `
     <header class="hero" data-seat="0">
-      <div class="picture" data-scene="0" data-demo="1"></div>
-      <div class="title"><h1>Harmonize</h1><p>Add up your Harmonies scores</p></div>
+      <div class="picture"><img class="art" src="/assets/sky-0.webp" alt=""></div>
+      <div class="title">
+        <img class="logo" src="/assets/logo.webp" alt="Harmonies" width="1200" height="287">
+        <h1>Harmonize</h1><p>Add up your Harmonies scores</p>
+      </div>
     </header>
     <form class="setup" id="setup">
       ${edge()}
@@ -171,8 +173,8 @@ function renderEntry() {
 function showCards() {
   const cards = state.players[state.active].animals;
   document.getElementById('cards').innerHTML = cards.length
-    ? cards.map((v, n) => `<button type="button" data-remove="${n}" aria-label="Remove card worth ${v}"><svg viewBox="-13 -13 26 18" aria-hidden="true">${bird('#4b2f5c')}</svg><b>${v}</b><i aria-hidden="true">&times;</i></button>`).join('')
-    : '<span class="none">No cards added yet</span>';
+    ? cards.map((v, n) => `<button type="button" data-remove="${n}" aria-label="Remove card worth ${v}"><img class="cardface" src="/assets/card-${n % 6}.webp" alt=""><b>${v}</b><i aria-hidden="true">&times;</i></button>`).join('')
+    : '<span class="none"><img src="/assets/animal-bird.webp" alt="">No cards added yet</span>';
 }
 
 function showTotals() {
@@ -204,6 +206,7 @@ function renderResults() {
   app.innerHTML = `
     <div class="results" data-seat="${winners[0]}">
       <header class="hero"><div class="picture" data-scene="${winners[0]}"></div>
+        <img class="mascot" src="/assets/animal-fennec.webp" alt="">
         <div class="title"><h1>${esc(headline)}</h1><p>${points(best)}${byCubes ? ', with the most animal cubes' : ''}</p></div></header>
       <div class="sheet">${edge()}<div class="inner">
         ${tied.length ? `<section class="tiebreak"><h2>Break the tie</h2><p>The tied player with the most animal cubes on their board wins. If that's level too, they share it.</p>
@@ -233,7 +236,7 @@ function renderResults() {
 
 function render() {
   ({ setup: renderSetup, entry: renderEntry, results: renderResults })[state.view]();
-  document.querySelector('meta[name=theme-color]').content = SKIES[state.view === 'entry' ? state.active : 0].top;
+  document.querySelector('meta[name=theme-color]').content = SKIES[state.view === 'entry' ? state.active : 0].theme;
   if (state.view !== 'setup') refresh(); else save();
 }
 

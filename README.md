@@ -29,8 +29,11 @@ With Rust installed, `cargo run` and `cargo test` work too.
 - `src/scoring.rs`: all the scoring rules, with tests. The page sends what's on the table to
   `POST /api/score` and shows the answer.
 - `src/main.rs`: the web server. Everything in `static/` is built into the binary.
-- `static/scene.js`: the illustrations, drawn in code.
+- `static/scene.js`: the landscapes, drawn in code over the game's own artwork.
+- `static/assets/`: official Harmonies art from Libellud's press kit and wallpapers — the wordmark,
+  the three scene wallpapers behind each player's landscape, the animal cards, and the fennec.
 
-Harmonize is an unofficial fan tool. Harmonies belongs to its publisher, Libellud; none of its
-artwork is used here. The fonts, Grandstander and Figtree, are under the SIL Open Font License
-(see `static/fonts`).
+Harmonize is a private, unofficial fan tool. Harmonies and its artwork belong to their publisher,
+Libellud; the artwork in `static/assets/` comes from Libellud's official press kit and is used
+here only for a personal site. The fonts, Grandstander and Figtree, are under the SIL Open Font
+License (see `static/fonts`).
