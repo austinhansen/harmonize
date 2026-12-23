@@ -197,6 +197,8 @@ function renderResults() {
   const best = scores[winners[0]].total;
   const headline = needs_cubes ? `${listOf(tied.map(nameOf))} are tied` : winners.length > 1 ? `${listOf(winners.map(nameOf))} share the win` : `${nameOf(winners[0])} wins`;
   const byCubes = tied.length && !needs_cubes && winners.length === 1;
+  // The tied players' cube counts are in and level as well.
+  const levelOnCubes = tied.length && !needs_cubes && winners.length > 1;
   const rows = [
     ['mountains', 'Mountains', mountain(2), 66, 50], ['trees', 'Trees', tree(2), 40, 60], ['fields', 'Fields', field(), 56, 30], ['buildings', 'Buildings', house(), 40, 40],
     ['water', state.side === 'A' ? 'River' : 'Islands', state.side === 'A' ? river() : island(), 60, 36], ['animals', 'Animals', null],
@@ -211,7 +213,7 @@ function renderResults() {
       <header class="hero"><div class="picture" data-scene="${winners[0]}"></div></header>
       <div class="sheet">${edge()}<div class="inner">
         <div class="title"><h1>${esc(headline)}</h1><p>${points(best)}${byCubes ? ', with the most animal cubes' : ''}</p></div>
-        ${tied.length ? `<section class="tiebreak"><h2>Break the tie</h2><p>Enter how many animal cubes each tied player placed on their board. The most cubes wins; if that's level too, they share the win.</p>
+        ${tied.length ? `<section class="tiebreak"><h2>Break the tie</h2><p>Enter how many animal cubes each tied player placed on their board. The most cubes wins${levelOnCubes ? "; if that's level too, they share the win" : ''}.</p>
           ${tied.map((i) => `<div class="counter"><div class="what"><b>${esc(nameOf(i))}</b></div>${stepper(`${i}.cubes`, state.players[i].cubes, `Animal cubes placed by ${esc(nameOf(i))}`, 66)}</div>`).join('')}</section>` : ''}
         <ol class="standings">${order.map((i) => `<li data-seat="${i}"><div class="picture" data-scene="${i}"></div><span class="rank">${scores[i].rank}</span><span class="who">${esc(nameOf(i))}</span><b>${scores[i].total}</b></li>`).join('')}</ol>
         <table><caption>Where the points came from</caption>
