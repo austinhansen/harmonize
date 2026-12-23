@@ -34,6 +34,7 @@ With Rust installed, `cargo run` and `cargo test` work too.
   `POST /api/score` and shows the answer.
 - `src/main.rs`: the web server. Everything in `static/` is built into the binary.
 - `static/scene.js`: the landscapes, drawn in code over the game's own artwork.
+- `static/fireworks.js`: the fireworks on the results page.
 - `static/assets/`: official Harmonies art from Libellud's press kit and wallpapers — the wordmark,
   the three scene wallpapers and the Crescendo cover art behind the player landscapes, and the
   animal cards.

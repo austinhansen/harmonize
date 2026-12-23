@@ -47,6 +47,10 @@ fn app() -> Router {
             asset!("scene.js", "text/javascript; charset=utf-8", "no-cache"),
         )
         .route(
+            "/fireworks.js",
+            asset!("fireworks.js", "text/javascript; charset=utf-8", "no-cache"),
+        )
+        .route(
             "/icon.svg",
             asset!("icon.svg", "image/svg+xml", "max-age=86400"),
         )

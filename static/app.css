@@ -31,9 +31,6 @@ button { cursor: pointer; border: 0; touch-action: manipulation; -webkit-tap-hig
 .scene { display: block; width: 100%; height: 100%; }
 .hero { position: relative; }
 .hero .picture { height: clamp(12.5rem, 34vh, 20rem); }
-.title { position: absolute; inset: max(1.25rem, env(safe-area-inset-top)) 0 auto; padding-inline: 1.25rem; max-width: 60rem; margin-inline: auto; color: var(--on-sky); }
-.title h1 { font-size: clamp(2.1rem, 9vw, 3.75rem); max-width: 75%; overflow-wrap: break-word; }
-.title p { font-size: 1.1rem; font-weight: 600; margin-top: .15rem; }
 /* The game's own artwork as a full-bleed hero. */
 .hero .art { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* The landing picture already carries the game's name, so nothing is laid over it. On phones the
@@ -42,6 +39,7 @@ button { cursor: pointer; border: 0; touch-action: manipulation; -webkit-tap-hig
 .hero.landing .art { object-position: 50% 0; }
 /* For screen readers only. */
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fireworks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 .icon { display: block; width: 3.25rem; height: auto; flex: none; }
 .grow { animation: grow .45s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes grow { from { transform: scale(0); } }
@@ -151,6 +149,9 @@ html:has(.pinned) { scroll-padding-block: calc(4.25rem + clamp(9rem, 24vh, 15rem
 
 /* Results */
 .results .inner { display: grid; gap: 2rem; }
+/* The result sits on the plain sheet, not over the picture, so it reads the same for every seat. */
+.title h1 { font-size: clamp(2.1rem, 9vw, 3.75rem); overflow-wrap: anywhere; }
+.title p { font-size: 1.25rem; font-weight: 600; margin-top: .3rem; }
 .tiebreak { display: grid; gap: .8rem; background: #fff; border-radius: 1.2rem; padding: 1.2rem; }
 .tiebreak h2 { font-size: 1.35rem; }
 .tiebreak .stepper { background: var(--mist); }

@@ -118,10 +118,9 @@ function sky(c, W) {
 
 /**
  * A player's landscape. `W` is the width for a height of 220, so it can fill any shape of box.
- * `titled` keeps the birds below a heading laid over the sky.
  * `seen` remembers what was drawn last time, so only new things grow in.
  */
-export function scene(player, side, seat, W, seen, titled) {
+export function scene(player, side, seat, W, seen) {
   const c = SKIES[seat];
   const items = [];
   const add = (key, x, y, shape, scale = 1) => items.push({ key, x, y, shape, scale });
@@ -159,7 +158,7 @@ export function scene(player, side, seat, W, seen, titled) {
         shape: `<path d="M-19 0Q-9 -15 1 -12T19 0Q0 5 -19 0Z" fill="#e2c27c"/><path d="M-13 -5Q-6 -15 1 -12T14 -4Q0 -1 -13 -5Z" fill="#4c9f62"/>` });
     }
   }
-  const birds = player.animals.map((_, i) => ({ key: `a${i}`, x: inset(spread(i, 0.36), 26), y: titled ? 76 + ((i * 17) % 30) : 34 + ((i * 17) % 44), shape: bird(c.bird), scale: 1.05 }));
+  const birds = player.animals.map((_, i) => ({ key: `a${i}`, x: inset(spread(i, 0.36), 26), y: 34 + ((i * 17) % 44), shape: bird(c.bird), scale: 1.05 }));
 
   if (seen) {
     const now = [...items, ...land, ...isles, ...birds].map((o) => o.key);

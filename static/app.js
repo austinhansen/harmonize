@@ -1,3 +1,4 @@
+import { celebrate, stopFireworks } from '/fireworks.js';
 import { SKIES, bird, field, house, icon, island, mountain, river, scene, spirit, tree } from '/scene.js';
 
 const app = document.getElementById('app');
@@ -65,7 +66,7 @@ function paintScenes() {
     if (!height) continue;
     const seat = +el.dataset.scene;
     const p = { ...state.players[seat], spirit: state.spirits ? state.players[seat].spirit : 0 };
-    el.innerHTML = scene(p, state.side, seat, Math.round((220 * width) / height), el.dataset.live ? seen : null, !!el.parentElement.querySelector('.title'));
+    el.innerHTML = scene(p, state.side, seat, Math.round((220 * width) / height), el.dataset.live ? seen : null);
   }
 }
 
@@ -207,9 +208,9 @@ function renderResults() {
   const focused = document.activeElement?.dataset?.path;
   app.innerHTML = `
     <div class="results" data-seat="${winners[0]}">
-      <header class="hero"><div class="picture" data-scene="${winners[0]}"></div>
-        <div class="title"><h1>${esc(headline)}</h1><p>${points(best)}${byCubes ? ', with the most animal cubes' : ''}</p></div></header>
+      <header class="hero"><div class="picture" data-scene="${winners[0]}"></div></header>
       <div class="sheet">${edge()}<div class="inner">
+        <div class="title"><h1>${esc(headline)}</h1><p>${points(best)}${byCubes ? ', with the most animal cubes' : ''}</p></div>
         ${tied.length ? `<section class="tiebreak"><h2>Break the tie</h2><p>The tied player with the most animal cubes on their board wins. If that's level too, they share it.</p>
           ${tied.map((i) => `<div class="counter"><div class="what"><b>${esc(nameOf(i))}</b><small>Animal cubes placed</small></div>${stepper(`${i}.cubes`, state.players[i].cubes, `Animal cubes placed by ${esc(nameOf(i))}`, 66)}</div>`).join('')}</section>` : ''}
         <ol class="standings">${order.map((i) => `<li data-seat="${i}"><div class="picture" data-scene="${i}"></div><span class="rank">${scores[i].rank}</span><span class="who">${esc(nameOf(i))}</span><b>${scores[i].total}</b></li>`).join('')}</ol>
@@ -226,6 +227,9 @@ function renderResults() {
       </div></div>
     </div>`;
   paintScenes();
+  // Nobody has won yet while a tie is waiting for its cube counts.
+  if (needs_cubes) stopFireworks();
+  else celebrate(app.querySelector('.hero'), winners.join());
   if (focused) {
     const el = app.querySelector(`input[data-path="${focused}"]`);
     el?.focus();
@@ -236,6 +240,7 @@ function renderResults() {
 /* ---------- events ---------- */
 
 function render() {
+  if (state.view !== 'results') stopFireworks();
   ({ setup: renderSetup, entry: renderEntry, results: renderResults })[state.view]();
   document.querySelector('meta[name=theme-color]').content = SKIES[state.view === 'entry' ? state.active : 0].theme;
   if (state.view !== 'setup') refresh(); else save();
