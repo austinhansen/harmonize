@@ -114,8 +114,8 @@ function renderSetup() {
         </fieldset>
         <fieldset><legend>Which side of the boards?</legend>
           <div class="pick side">
-            <label><input type="radio" name="side" value="A" ${state.side === 'A' ? 'checked' : ''}><span>${icon(river(), 60, 36)}<b>Side A</b> Longest river</span></label>
-            <label><input type="radio" name="side" value="B" ${state.side === 'B' ? 'checked' : ''}><span>${icon(island(), 60, 36)}<b>Side B</b> Islands</span></label>
+            <label><input type="radio" name="side" value="A" ${state.side === 'A' ? 'checked' : ''}><span>${icon(river(), 60, 36)}<b>Longest river</b></span></label>
+            <label><input type="radio" name="side" value="B" ${state.side === 'B' ? 'checked' : ''}><span>${icon(island(), 60, 36)}<b>Islands</b></span></label>
           </div>
         </fieldset>
         <label class="toggle"><input type="checkbox" name="spirits" ${state.spirits ? 'checked' : ''}><span>We used Nature's Spirit cards</span></label>
