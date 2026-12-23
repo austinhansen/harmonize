@@ -91,7 +91,10 @@ impl Player {
     fn validate(&self) -> Result<(), String> {
         let spaces = [
             ("trees", self.trees.iter().max().copied().unwrap_or(0)),
-            ("mountains", self.mountains.iter().max().copied().unwrap_or(0)),
+            (
+                "mountains",
+                self.mountains.iter().max().copied().unwrap_or(0),
+            ),
             ("fields", self.fields),
             ("buildings", self.buildings),
             ("river", self.river),
@@ -106,7 +109,9 @@ impl Player {
             return Err(format!("animals can't have more than {MAX_CARDS} cards"));
         }
         if self.animals.iter().any(|&p| p > MAX_CARD_POINTS) {
-            return Err(format!("an animal card can't be worth more than {MAX_CARD_POINTS}"));
+            return Err(format!(
+                "an animal card can't be worth more than {MAX_CARD_POINTS}"
+            ));
         }
         if self.spirit > MAX_SPIRIT_POINTS {
             return Err(format!("spirit can't be more than {MAX_SPIRIT_POINTS}"));
@@ -148,12 +153,16 @@ pub fn score(game: &Game) -> Result<Results, String> {
         return Err("a game needs 2 to 4 players".into());
     }
     for (i, player) in game.players.iter().enumerate() {
-        player.validate().map_err(|e| format!("player {}: {e}", i + 1))?;
+        player
+            .validate()
+            .map_err(|e| format!("player {}: {e}", i + 1))?;
     }
 
     let mut scores: Vec<Score> = game.players.iter().map(|p| p.score(game.side)).collect();
     let best = scores.iter().map(|s| s.total).max().unwrap_or(0);
-    let mut tied: Vec<usize> = (0..scores.len()).filter(|&i| scores[i].total == best).collect();
+    let mut tied: Vec<usize> = (0..scores.len())
+        .filter(|&i| scores[i].total == best)
+        .collect();
     if tied.len() == 1 {
         tied.clear();
     }
@@ -163,13 +172,24 @@ pub fn score(game: &Game) -> Result<Results, String> {
     let keys: Vec<(u32, u32)> = (0..scores.len())
         .map(|i| {
             let counts = !needs_cubes && tied.contains(&i);
-            (scores[i].total, if counts { game.players[i].cubes.unwrap_or(0) } else { 0 })
+            (
+                scores[i].total,
+                if counts {
+                    game.players[i].cubes.unwrap_or(0)
+                } else {
+                    0
+                },
+            )
         })
         .collect();
     for (i, score) in scores.iter_mut().enumerate() {
         score.rank = 1 + keys.iter().filter(|&&k| k > keys[i]).count();
     }
-    Ok(Results { scores, tied, needs_cubes })
+    Ok(Results {
+        scores,
+        tied,
+        needs_cubes,
+    })
 }
 
 #[cfg(test)]
@@ -181,7 +201,11 @@ mod tests {
     }
 
     fn animals(points: u32, cubes: Option<u32>) -> Player {
-        Player { animals: vec![points], cubes, ..Default::default() }
+        Player {
+            animals: vec![points],
+            cubes,
+            ..Default::default()
+        }
     }
 
     fn ranks(r: &Results) -> Vec<usize> {
@@ -209,33 +233,58 @@ mod tests {
         };
         let r = score(&game(Side::A, vec![p, Player::default()])).unwrap();
         let s = &r.scores[0];
-        assert_eq!((s.trees, s.mountains, s.fields, s.buildings, s.water), (4, 10, 10, 10, 19));
-        assert_eq!((s.landscape, s.animals, s.spirit, s.total), (53, 32, 14, 99));
+        assert_eq!(
+            (s.trees, s.mountains, s.fields, s.buildings, s.water),
+            (4, 10, 10, 10, 19)
+        );
+        assert_eq!(
+            (s.landscape, s.animals, s.spirit, s.total),
+            (53, 32, 14, 99)
+        );
         assert_eq!(ranks(&r), [1, 2]);
         assert!(r.tied.is_empty() && !r.needs_cubes);
     }
 
     #[test]
     fn side_b_scores_islands_and_always_has_one() {
-        let four = Player { islands: 4, river: 9, ..Default::default() };
+        let four = Player {
+            islands: 4,
+            river: 9,
+            ..Default::default()
+        };
         let r = score(&game(Side::B, vec![four, Player::default()])).unwrap();
         assert_eq!((r.scores[0].water, r.scores[1].water), (20, 5));
     }
 
     #[test]
     fn cubes_break_a_tie_for_first() {
-        let r = score(&game(Side::A, vec![animals(9, None), animals(9, Some(4)), animals(3, None)])).unwrap();
-        assert_eq!((r.tied.as_slice(), r.needs_cubes), ([0, 1].as_slice(), true));
+        let r = score(&game(
+            Side::A,
+            vec![animals(9, None), animals(9, Some(4)), animals(3, None)],
+        ))
+        .unwrap();
+        assert_eq!(
+            (r.tied.as_slice(), r.needs_cubes),
+            ([0, 1].as_slice(), true)
+        );
         assert_eq!(ranks(&r), [1, 1, 3]);
 
-        let r = score(&game(Side::A, vec![animals(9, Some(3)), animals(9, Some(4)), animals(3, None)])).unwrap();
+        let r = score(&game(
+            Side::A,
+            vec![animals(9, Some(3)), animals(9, Some(4)), animals(3, None)],
+        ))
+        .unwrap();
         assert!(!r.needs_cubes);
         assert_eq!(ranks(&r), [2, 1, 3]);
     }
 
     #[test]
     fn level_on_cubes_too_shares_the_win() {
-        let r = score(&game(Side::A, vec![animals(9, Some(4)), animals(9, Some(4))])).unwrap();
+        let r = score(&game(
+            Side::A,
+            vec![animals(9, Some(4)), animals(9, Some(4))],
+        ))
+        .unwrap();
         assert_eq!(ranks(&r), [1, 1]);
         assert!(!r.needs_cubes);
     }
@@ -244,7 +293,10 @@ mod tests {
     fn rejects_impossible_games() {
         assert!(score(&game(Side::A, vec![Player::default()])).is_err());
         assert!(score(&game(Side::A, vec![Player::default(); 5])).is_err());
-        let p = Player { river: 24, ..Default::default() };
+        let p = Player {
+            river: 24,
+            ..Default::default()
+        };
         assert!(score(&game(Side::A, vec![p, Player::default()])).is_err());
     }
 }

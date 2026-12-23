@@ -1,0 +1,28 @@
+version: 2
+updates:
+  # The Rust base image in the Dockerfile is pinned to a version and digest. Weekly keeps
+  # the CI build cache valid between updates while still picking up Rust and Debian fixes.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+
+  # Crates. Any Cargo.lock change rebuilds every dependency in CI (the Dockerfile's
+  # dependency layer is keyed on it), so each week's updates land as one grouped PR.
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      crates:
+        applies-to: version-updates
+        patterns: ["*"]
+
+  # The actions used by the workflows in .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

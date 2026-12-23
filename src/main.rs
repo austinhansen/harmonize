@@ -18,7 +18,10 @@ macro_rules! asset {
     ($path:literal, $type:literal, $cache:literal) => {
         get(|| async {
             (
-                [(header::CONTENT_TYPE, $type), (header::CACHE_CONTROL, $cache)],
+                [
+                    (header::CONTENT_TYPE, $type),
+                    (header::CACHE_CONTROL, $cache),
+                ],
                 include_bytes!(concat!("../static/", $path)).as_slice(),
             )
         })
@@ -27,30 +30,93 @@ macro_rules! asset {
 
 fn app() -> Router {
     Router::new()
-        .route("/", asset!("index.html", "text/html; charset=utf-8", "no-cache"))
-        .route("/app.css", asset!("app.css", "text/css; charset=utf-8", "no-cache"))
-        .route("/app.js", asset!("app.js", "text/javascript; charset=utf-8", "no-cache"))
-        .route("/scene.js", asset!("scene.js", "text/javascript; charset=utf-8", "no-cache"))
-        .route("/icon.svg", asset!("icon.svg", "image/svg+xml", "max-age=86400"))
-        .route("/assets/logo.webp", asset!("assets/logo.webp", "image/webp", "max-age=31536000"))
-        .route("/assets/sky-0.webp", asset!("assets/sky-0.webp", "image/webp", "max-age=31536000"))
-        .route("/assets/sky-1.webp", asset!("assets/sky-1.webp", "image/webp", "max-age=31536000"))
-        .route("/assets/sky-2.webp", asset!("assets/sky-2.webp", "image/webp", "max-age=31536000"))
-        .route("/assets/card-0.webp", asset!("assets/card-0.webp", "image/webp", "max-age=31536000"))
-        .route("/assets/card-1.webp", asset!("assets/card-1.webp", "image/webp", "max-age=31536000"))
-        .route("/assets/card-2.webp", asset!("assets/card-2.webp", "image/webp", "max-age=31536000"))
-        .route("/assets/card-3.webp", asset!("assets/card-3.webp", "image/webp", "max-age=31536000"))
-        .route("/assets/card-4.webp", asset!("assets/card-4.webp", "image/webp", "max-age=31536000"))
-        .route("/assets/card-5.webp", asset!("assets/card-5.webp", "image/webp", "max-age=31536000"))
-        .route("/assets/animal-bird.webp", asset!("assets/animal-bird.webp", "image/webp", "max-age=31536000"))
-        .route("/assets/animal-fennec.webp", asset!("assets/animal-fennec.webp", "image/webp", "max-age=31536000"))
-        .route("/fonts/grandstander.woff2", asset!("fonts/grandstander.woff2", "font/woff2", "max-age=31536000"))
-        .route("/fonts/figtree.woff2", asset!("fonts/figtree.woff2", "font/woff2", "max-age=31536000"))
+        .route(
+            "/",
+            asset!("index.html", "text/html; charset=utf-8", "no-cache"),
+        )
+        .route(
+            "/app.css",
+            asset!("app.css", "text/css; charset=utf-8", "no-cache"),
+        )
+        .route(
+            "/app.js",
+            asset!("app.js", "text/javascript; charset=utf-8", "no-cache"),
+        )
+        .route(
+            "/scene.js",
+            asset!("scene.js", "text/javascript; charset=utf-8", "no-cache"),
+        )
+        .route(
+            "/icon.svg",
+            asset!("icon.svg", "image/svg+xml", "max-age=86400"),
+        )
+        .route(
+            "/assets/logo.webp",
+            asset!("assets/logo.webp", "image/webp", "max-age=31536000"),
+        )
+        .route(
+            "/assets/sky-0.webp",
+            asset!("assets/sky-0.webp", "image/webp", "max-age=31536000"),
+        )
+        .route(
+            "/assets/sky-1.webp",
+            asset!("assets/sky-1.webp", "image/webp", "max-age=31536000"),
+        )
+        .route(
+            "/assets/sky-2.webp",
+            asset!("assets/sky-2.webp", "image/webp", "max-age=31536000"),
+        )
+        .route(
+            "/assets/card-0.webp",
+            asset!("assets/card-0.webp", "image/webp", "max-age=31536000"),
+        )
+        .route(
+            "/assets/card-1.webp",
+            asset!("assets/card-1.webp", "image/webp", "max-age=31536000"),
+        )
+        .route(
+            "/assets/card-2.webp",
+            asset!("assets/card-2.webp", "image/webp", "max-age=31536000"),
+        )
+        .route(
+            "/assets/card-3.webp",
+            asset!("assets/card-3.webp", "image/webp", "max-age=31536000"),
+        )
+        .route(
+            "/assets/card-4.webp",
+            asset!("assets/card-4.webp", "image/webp", "max-age=31536000"),
+        )
+        .route(
+            "/assets/card-5.webp",
+            asset!("assets/card-5.webp", "image/webp", "max-age=31536000"),
+        )
+        .route(
+            "/assets/animal-bird.webp",
+            asset!("assets/animal-bird.webp", "image/webp", "max-age=31536000"),
+        )
+        .route(
+            "/assets/animal-fennec.webp",
+            asset!(
+                "assets/animal-fennec.webp",
+                "image/webp",
+                "max-age=31536000"
+            ),
+        )
+        .route(
+            "/fonts/grandstander.woff2",
+            asset!("fonts/grandstander.woff2", "font/woff2", "max-age=31536000"),
+        )
+        .route(
+            "/fonts/figtree.woff2",
+            asset!("fonts/figtree.woff2", "font/woff2", "max-age=31536000"),
+        )
         .route("/api/score", post(score))
         .route("/healthz", get(|| async { "ok" }))
         .layer(SetResponseHeaderLayer::overriding(
             header::CONTENT_SECURITY_POLICY,
-            HeaderValue::from_static("default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"),
+            HeaderValue::from_static(
+                "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
+            ),
         ))
         .layer(SetResponseHeaderLayer::overriding(
             header::X_CONTENT_TYPE_OPTIONS,
@@ -60,12 +126,16 @@ fn app() -> Router {
 }
 
 async fn score(Json(game): Json<scoring::Game>) -> impl IntoResponse {
-    scoring::score(&game).map(Json).map_err(|e| (StatusCode::UNPROCESSABLE_ENTITY, e))
+    scoring::score(&game)
+        .map(Json)
+        .map_err(|e| (StatusCode::UNPROCESSABLE_ENTITY, e))
 }
 
 fn port() -> u16 {
     match std::env::var("PORT") {
-        Ok(p) => p.parse().unwrap_or_else(|_| panic!("PORT must be a port number, not {p:?}")),
+        Ok(p) => p
+            .parse()
+            .unwrap_or_else(|_| panic!("PORT must be a port number, not {p:?}")),
         Err(_) => DEFAULT_PORT,
     }
 }
@@ -101,7 +171,10 @@ async fn main() {
         .await
         .unwrap_or_else(|e| panic!("can't listen on port {port}: {e}"));
     println!("Harmonize is running at http://localhost:{port}");
-    axum::serve(listener, app()).with_graceful_shutdown(stopped()).await.expect("server failed");
+    axum::serve(listener, app())
+        .with_graceful_shutdown(stopped())
+        .await
+        .expect("server failed");
 }
 
 #[cfg(test)]

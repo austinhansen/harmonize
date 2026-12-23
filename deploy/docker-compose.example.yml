@@ -1,0 +1,14 @@
+# Harmonize as a long-running service, from the image CI publishes on every push to master.
+# To run it from source instead, see compose.yaml in the repo.
+services:
+  harmonize:
+    image: ghcr.io/austinhansen/harmonize:latest   # linux/amd64
+    container_name: harmonize
+    restart: unless-stopped
+    ports:
+      # host port : container port. The container listens on 4280 (or set PORT).
+      - "4280:4280"
+    # Harmonize keeps everything in the browser and stores nothing, so it needs no volume.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

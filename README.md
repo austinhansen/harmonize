@@ -14,6 +14,10 @@ or a reload loses nothing. The server stores nothing.
 Open <http://localhost:4280>, or use this computer's address from a phone on the same network.
 Set `HARMONIZE_PORT` to use another port.
 
+Every push to master also publishes the image to
+`ghcr.io/austinhansen/harmonize` (see `deploy/docker-compose.example.yml`); CI checks formatting,
+clippy and tests with the toolchain pinned in `rust-toolchain.toml`.
+
 ## Work on it
 
 Any of these rebuilds and restarts on save, at the same address:
