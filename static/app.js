@@ -54,7 +54,10 @@ async function refresh() {
 
 /* ---------- shared pieces ---------- */
 
-const edge = (flip) => `<svg class="edge" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="${flip ? 'M0 14Q60 30 130 13T270 11T400 15V24H0Z' : 'M0 10Q70 -6 150 11T290 13T400 7V24H0Z'}"/></svg>`;
+// The torn-paper top of a layer. `valley` dips lowest in the middle, clear of the Libellud logo
+// at the bottom centre of the landing picture.
+const EDGES = { up: 'M0 10Q70 -6 150 11T290 13T400 7V24H0Z', down: 'M0 14Q60 30 130 13T270 11T400 15V24H0Z', valley: 'M0 5Q100 24 200 23T400 5V24H0Z' };
+const edge = (flip) => `<svg class="edge" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="${EDGES[flip === 'valley' ? 'valley' : flip ? 'down' : 'up']}"/></svg>`;
 
 function paintScenes() {
   for (const el of app.querySelectorAll('[data-scene]')) {
@@ -95,16 +98,13 @@ function go(view) {
 function renderSetup() {
   const started = hasScores();
   app.innerHTML = `
-    <header class="hero" data-seat="0">
-      <div class="picture"><img class="art" src="/assets/sky-0.webp" alt=""></div>
-      <div class="title">
-        <img class="logo" src="/assets/logo.webp" alt="Harmonies" width="1200" height="287">
-        <h1>Harmonize</h1><p>Add up your Harmonies scores</p>
-      </div>
+    <header class="hero landing" data-seat="0">
+      <div class="picture"><img class="art" src="/assets/sky-0.webp" alt="" width="1920" height="1080"></div>
     </header>
     <form class="setup" id="setup">
-      ${edge()}
+      ${edge('valley')}
       <div class="inner">
+        <div class="intro"><h1>Harmonize</h1><p>Add up your Harmonies scores</p></div>
         <fieldset><legend>How many players?</legend>
           <div class="pick count">${[2, 3, 4].map((n) => `<label><input type="radio" name="count" value="${n}" ${state.count === n ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>
         </fieldset>
