@@ -43,7 +43,8 @@ pub struct Player {
     /// The highest uncovered number on each animal card.
     pub animals: Vec<u32>,
     pub spirit: u32,
-    /// Animal cubes placed. Only needed to break a tie for first place.
+    /// Animal cubes placed. Only needed to break a tie for first place. 0 counts as not entered
+    /// yet: that's where a counter lands after a stray tap of + then −.
     pub cubes: Option<u32>,
 }
 
@@ -166,7 +167,8 @@ pub fn score(game: &Game) -> Result<Results, String> {
     if tied.len() == 1 {
         tied.clear();
     }
-    let needs_cubes = tied.iter().any(|&i| game.players[i].cubes.is_none());
+    let entered = |i: usize| game.players[i].cubes.is_some_and(|c| c > 0);
+    let needs_cubes = tied.iter().any(|&i| !entered(i));
 
     // Cubes only separate the players tied for first, and only once all of them are known.
     let keys: Vec<(u32, u32)> = (0..scores.len())
@@ -287,6 +289,24 @@ mod tests {
         .unwrap();
         assert_eq!(ranks(&r), [1, 1]);
         assert!(!r.needs_cubes);
+    }
+
+    #[test]
+    fn no_winner_while_a_tied_player_is_at_zero_cubes() {
+        let r = score(&game(
+            Side::A,
+            vec![animals(9, Some(4)), animals(9, Some(0))],
+        ))
+        .unwrap();
+        assert!(r.needs_cubes);
+        assert_eq!(ranks(&r), [1, 1]);
+
+        let r = score(&game(
+            Side::A,
+            vec![animals(9, Some(0)), animals(9, Some(0))],
+        ))
+        .unwrap();
+        assert!(r.needs_cubes);
     }
 
     #[test]

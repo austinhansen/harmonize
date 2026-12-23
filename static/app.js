@@ -197,8 +197,8 @@ function renderResults() {
   const best = scores[winners[0]].total;
   const headline = needs_cubes ? `${listOf(tied.map(nameOf))} are tied` : winners.length > 1 ? `${listOf(winners.map(nameOf))} share the win` : `${nameOf(winners[0])} wins`;
   const byCubes = tied.length && !needs_cubes && winners.length === 1;
-  // The tied players' cube counts are in and level as well (and not all still at 0).
-  const levelOnCubes = tied.length && !needs_cubes && winners.length > 1 && state.players[winners[0]].cubes > 0;
+  // The tied players' cube counts are in and level as well.
+  const levelOnCubes = tied.length && !needs_cubes && winners.length > 1;
   const rows = [
     ['mountains', 'Mountains', mountain(2), 66, 50], ['trees', 'Trees', tree(2), 40, 60], ['fields', 'Fields', field(), 56, 30], ['buildings', 'Buildings', house(), 40, 40],
     ['water', state.side === 'A' ? 'River' : 'Islands', state.side === 'A' ? river() : island(), 60, 36], ['animals', 'Animals', null],
@@ -250,6 +250,7 @@ function render() {
 
 function changed(path, value) {
   setAt(path, value);
+  if (!path.endsWith('.cubes')) clearCubes();
   for (const b of app.querySelectorAll(`button[data-path="${path}"]`)) {
     const { min, max } = b.parentElement.querySelector('input').dataset;
     b.disabled = b.dataset.step === '1' ? value >= +max : (value ?? 0) <= +min;
@@ -257,6 +258,10 @@ function changed(path, value) {
   if (state.view === 'entry') paintScenes();
   refresh();
 }
+
+// Cube counts only settle the tie they were entered for: once a score changes, the tie may be
+// between different players, so every tied player enters their count afresh.
+const clearCubes = () => { for (const p of state.players) p.cubes = null; };
 
 const clearScores = () => { state.players = state.players.map((p) => ({ name: p.name, ...blankScores() })); state.active = 0; results = null; };
 
@@ -284,6 +289,7 @@ app.addEventListener('click', (e) => {
     const cards = state.players[state.active].animals;
     if (d.remove) cards.splice(+d.remove, 1);
     else if (cards.length < 40) cards.push(+d.card);
+    clearCubes();
     showCards();
     paintScenes();
     refresh();
@@ -313,6 +319,7 @@ app.addEventListener('change', (e) => {
   else if (name === 'spirits') state.spirits = checked;
   else return;
   results = null;
+  clearCubes();
   renderSetup();
   save();
   app.querySelector(name === 'spirits' ? '[name=spirits]' : `[name=${name}][value="${value}"]`).focus({ preventScroll: true });
