@@ -211,8 +211,8 @@ function renderResults() {
       <header class="hero"><div class="picture" data-scene="${winners[0]}"></div></header>
       <div class="sheet">${edge()}<div class="inner">
         <div class="title"><h1>${esc(headline)}</h1><p>${points(best)}${byCubes ? ', with the most animal cubes' : ''}</p></div>
-        ${tied.length ? `<section class="tiebreak"><h2>Break the tie</h2><p>The tied player with the most animal cubes on their board wins. If that's level too, they share it.</p>
-          ${tied.map((i) => `<div class="counter"><div class="what"><b>${esc(nameOf(i))}</b><small>Animal cubes placed</small></div>${stepper(`${i}.cubes`, state.players[i].cubes, `Animal cubes placed by ${esc(nameOf(i))}`, 66)}</div>`).join('')}</section>` : ''}
+        ${tied.length ? `<section class="tiebreak"><h2>Break the tie</h2><p>Enter how many animal cubes each tied player placed on their board. The most cubes wins; if that's level too, they share the win.</p>
+          ${tied.map((i) => `<div class="counter"><div class="what"><b>${esc(nameOf(i))}</b></div>${stepper(`${i}.cubes`, state.players[i].cubes, `Animal cubes placed by ${esc(nameOf(i))}`, 66)}</div>`).join('')}</section>` : ''}
         <ol class="standings">${order.map((i) => `<li data-seat="${i}"><div class="picture" data-scene="${i}"></div><span class="rank">${scores[i].rank}</span><span class="who">${esc(nameOf(i))}</span><b>${scores[i].total}</b></li>`).join('')}</ol>
         <table><caption>Where the points came from</caption>
           <thead><tr><td></td>${order.map((i) => `<th scope="col">${esc(nameOf(i))}</th>`).join('')}</tr></thead>
