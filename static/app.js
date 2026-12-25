@@ -332,6 +332,18 @@ addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout
 
 render();
 
+// Fade out the launch screen once the first screen's pictures and fonts are ready (or after a
+// couple of seconds, whichever comes first).
+const splash = document.getElementById('splash');
+if (splash) {
+  const pictures = [...app.querySelectorAll('img')].map((img) => img.decode().catch(() => {}));
+  const ready = Promise.all([document.fonts.ready, ...pictures]);
+  Promise.race([ready, new Promise((r) => setTimeout(r, 2500))]).then(() => {
+    splash.classList.add('gone');
+    setTimeout(() => splash.remove(), 400);
+  });
+}
+
 // Lets Harmonize open without a connection and be installed to a home screen. Browsers only allow
 // this over HTTPS (or on localhost).
 if ('serviceWorker' in navigator) {

@@ -4,8 +4,9 @@ use std::io::{Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpStream};
 use std::time::Duration;
 
+use axum::extract::Path;
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
-use axum::response::IntoResponse;
+use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use tower_http::compression::CompressionLayer;
@@ -26,6 +27,57 @@ macro_rules! asset {
             )
         })
     };
+}
+
+/// The iPhone and iPad launch images in `static/splash/`, built into the binary.
+macro_rules! launch_images {
+    ($($name:literal),* $(,)?) => {
+        &[$(($name, include_bytes!(concat!("../static/splash/", $name)).as_slice())),*]
+    };
+}
+
+const LAUNCH_IMAGES: &[(&str, &[u8])] = launch_images!(
+    "1125x2436.png",
+    "1170x2532.png",
+    "1179x2556.png",
+    "1206x2622.png",
+    "1242x2688.png",
+    "1260x2736.png",
+    "1284x2778.png",
+    "1290x2796.png",
+    "1320x2868.png",
+    "1488x2266.png",
+    "1536x2048.png",
+    "1620x2160.png",
+    "1640x2360.png",
+    "1668x2388.png",
+    "1668x2420.png",
+    "2048x1536.png",
+    "2048x2732.png",
+    "2064x2752.png",
+    "2160x1620.png",
+    "2266x1488.png",
+    "2360x1640.png",
+    "2388x1668.png",
+    "2420x1668.png",
+    "2732x2048.png",
+    "2752x2064.png",
+    "750x1334.png",
+    "828x1792.png",
+);
+
+async fn launch_image(Path(name): Path<String>) -> Response {
+    match LAUNCH_IMAGES.iter().find(|(n, _)| *n == name) {
+        Some((_, bytes)) => (
+            [
+                (header::CONTENT_TYPE, "image/png"),
+                (header::CACHE_CONTROL, "max-age=86400"),
+            ],
+            *bytes,
+        )
+            .into_response(),
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
 }
 
 fn app() -> Router {
@@ -147,6 +199,7 @@ fn app() -> Router {
             "/fonts/figtree.woff2",
             asset!("fonts/figtree.woff2", "font/woff2", "max-age=31536000"),
         )
+        .route("/splash/{name}", get(launch_image))
         .route("/api/score", post(score))
         .route("/healthz", get(|| async { "ok" }))
         .layer(SetResponseHeaderLayer::overriding(
@@ -270,6 +323,8 @@ async fn main() {
 mod tests {
     use axum::http::HeaderMap;
 
+    use crate::LAUNCH_IMAGES;
+
     fn headers(pairs: &[(&'static str, &str)]) -> HeaderMap {
         let mut map = HeaderMap::new();
         for (name, value) in pairs {
@@ -299,6 +354,34 @@ mod tests {
         let forged = headers(&[("host", "evil.com\"><script>")]);
         assert_eq!(origin(None, &forged), "http://localhost");
         assert_eq!(origin(None, &HeaderMap::new()), "http://localhost");
+    }
+
+    /// Every launch image the page names is built in, and every one built in is named.
+    #[test]
+    fn launch_images_match_the_page() {
+        let page = include_str!("../static/index.html");
+        let named: Vec<&str> = page
+            .split("href=\"/splash/")
+            .skip(1)
+            .map(|rest| &rest[..rest.find('"').unwrap()])
+            .collect();
+        let built: Vec<&str> = LAUNCH_IMAGES.iter().map(|(n, _)| *n).collect();
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("static/splash");
+        let mut files: Vec<String> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        files.sort();
+        let mut sorted = named.clone();
+        sorted.sort();
+        assert_eq!(
+            sorted, built,
+            "index.html and LAUNCH_IMAGES name different launch images"
+        );
+        assert_eq!(
+            files, built,
+            "static/splash and LAUNCH_IMAGES have different launch images"
+        );
     }
 
     /// Every file the page can load is saved for offline use, and every saved file exists.

@@ -55,6 +55,10 @@ With Rust installed, `cargo run` and `cargo test` work too.
 - `static/icons/`, `static/share.jpg`: app icons and the link-preview picture, made by
   `dev/icons/build.sh` from `static/icon.svg` and `dev/icons/`. `static/screenshots/` are shown
   when installing.
+- `static/splash/`: iPhone and iPad launch images, one per screen size, made by
+  `dev/splash/build.sh` from the loading screen at the top of `static/index.html`. After running
+  it, paste `dev/splash/links.html` into `index.html` and update `LAUNCH_IMAGES` in
+  `src/main.rs`; a test catches any mismatch.
 - `static/assets/`: official Harmonies art from Libellud's press kit and wallpapers — the wordmark,
   the three scene wallpapers and the Crescendo cover art behind the player landscapes, and the
   animal cards.
