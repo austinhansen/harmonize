@@ -37,6 +37,7 @@ macro_rules! launch_images {
 }
 
 const LAUNCH_IMAGES: &[(&str, &[u8])] = launch_images!(
+    "1080x2340.png",
     "1125x2436.png",
     "1170x2532.png",
     "1179x2556.png",
