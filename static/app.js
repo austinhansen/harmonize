@@ -134,7 +134,7 @@ const counter = (shape, label, note, path, max, min) => `
   <div class="counter">${shape}<div class="what"><b>${label}</b><small>${note}</small></div>${stepper(path, getAt(path), label, max, min)}</div>`;
 
 const layer = (kind, title, help, body, key = kind) => `
-  <section class="layer ${kind}">${edge(['trees', 'buildings', 'animals'].includes(kind))}
+  <section class="layer ${kind}">${edge(['mountains', 'buildings', 'animals'].includes(kind))}
     <div class="inner"><div class="head"><h2>${title}</h2><output data-points="${key}">–</output></div><p>${help}</p>${body}</div>
   </section>`;
 
@@ -153,8 +153,8 @@ function renderEntry() {
       </nav>
       <header class="hero"><div class="picture" data-scene="${i}" data-live="1"></div></header>
       </div>
-      ${layer('mountains', 'Mountains', 'Leave out any mountain with no other mountain next to it.', heights('mountains', mountain, 'Mountain'))}
       ${layer('trees', 'Trees', 'Count the ones with a green top.', heights('trees', tree, 'Tree'))}
+      ${layer('mountains', 'Mountains', 'Leave out any mountain with no other mountain next to it.', heights('mountains', mountain, 'Mountain'))}
       ${layer('fields', 'Fields', 'A field is a group of 2 or more yellow tokens, whatever its size.', single(icon(field(), 60, 36), 'Separate fields', '5 points each', 'fields', 11))}
       ${layer('buildings', 'Buildings', 'Count a building only if the tokens around it show at least 3 different colors.', single(icon(house(), 60, 44), 'Buildings that count', '5 points each', 'buildings', 15))}
       ${state.side === 'A'
@@ -200,7 +200,7 @@ function renderResults() {
   // The tied players' cube counts are in and level as well.
   const levelOnCubes = tied.length && !needs_cubes && winners.length > 1;
   const rows = [
-    ['mountains', 'Mountains', mountain(2), 66, 50], ['trees', 'Trees', tree(2), 40, 60], ['fields', 'Fields', field(), 56, 30], ['buildings', 'Buildings', house(), 40, 40],
+    ['trees', 'Trees', tree(2), 40, 60], ['mountains', 'Mountains', mountain(2), 66, 50], ['fields', 'Fields', field(), 56, 30], ['buildings', 'Buildings', house(), 40, 40],
     ['water', state.side === 'A' ? 'River' : 'Islands', state.side === 'A' ? river() : island(), 60, 36], ['animals', 'Animals', null],
     ...(state.spirits ? [['spirit', 'Spirit', spirit(), 50, 50]] : []),
   ];
