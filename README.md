@@ -33,6 +33,12 @@ Every push to master also publishes the image to
 `ghcr.io/austinhansen/harmonize` (see `deploy/docker-compose.example.yml`); CI checks formatting,
 clippy and tests with the toolchain pinned in `rust-toolchain.toml`.
 
+### iPhone and iPad app
+
+`ios/` holds the App Store version: the same screens in a small Swift app, with original artwork
+instead of the official art, and the scoring rules compiled to WebAssembly so it works with no
+server. See [ios/README.md](ios/README.md) for building it and what's left to submit it.
+
 ## Work on it
 
 Any of these rebuilds and restarts on save, at the same address:
@@ -61,7 +67,12 @@ With Rust installed, `cargo run` and `cargo test` work too.
   `src/main.rs`; a test catches any mismatch.
 - `static/assets/`: official Harmonies art from Libellud's press kit and wallpapers — the wordmark,
   the three scene wallpapers and the Crescendo cover art behind the player landscapes, and the
-  animal cards.
+  animal cards. The website only; the app has its own.
+- `static/local-scoring.js` and `wasm/`: the scoring rules as WebAssembly, for the app, which
+  works out totals on the device. `wasm/` builds `src/scoring.rs` itself, so the rules exist once.
+- `ios/`: the iPhone and iPad app, with its original art in `ios/art/` (drawn by `dev/art/`) and
+  its App Store listing and screenshots in `ios/AppStore/`.
+- `PRIVACY.md`: the privacy policy the App Store listing links to.
 
 Harmonize is a private, unofficial fan tool. Harmonies and its artwork belong to their publisher,
 Libellud; the artwork in `static/assets/` comes from Libellud's official press kit and is used

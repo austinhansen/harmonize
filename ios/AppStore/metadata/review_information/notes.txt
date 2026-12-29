@@ -1,0 +1,5 @@
+Harmonize is a score calculator for a tabletop board game. No account or sign-in is needed, and it works fully offline.
+
+To try it: pick the number of players and tap Start scoring. Enter each player's counts with the − and + buttons (each section explains what to count), tap Next to move on to the next player, and after the last player tap See results for the final standings.
+
+All artwork in the app is original. The game's name appears only in the description, to say which game the app scores; the app is unofficial and says so.

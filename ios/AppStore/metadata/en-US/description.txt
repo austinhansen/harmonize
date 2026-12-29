@@ -1,0 +1,13 @@
+Harmonize adds up the end-of-game scores for Harmonies, the board game of building landscapes for animals, for 2 to 4 players.
+
+Score each player in turn, and watch their landscape grow on screen as you go: trees and mountains rise, fields and buildings appear, and the river runs along the bottom.
+
+• Trees and mountains by height, fields, buildings, and your longest river or islands, depending on which side of the boards you played
+• Animal cards: tap the highest number left uncovered on each card
+• Nature's Spirit cards, if you play with them
+• Ties settled by animal cubes, as the rules say, with the winner declared only once every tied player has counted
+• Final standings with a breakdown of where everyone's points came from
+
+Your game is saved as you go, so you can close the app and come back. Harmonize works completely offline, has no ads and collects no data.
+
+Harmonize is an unofficial fan-made scoring aid. It is not affiliated with or endorsed by Libellud, the publisher of Harmonies.
