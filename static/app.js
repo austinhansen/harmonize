@@ -31,15 +31,24 @@ const listOf = (names) => names.length < 3 ? names.join(' and ') : `${names.slic
 
 let latest = 0;
 let retry;
+// The website asks its server for totals; the App Store version, marked `data-scoring="local"`,
+// works them out on the device.
+const localScoring = document.documentElement.dataset.scoring === 'local' ? import('/local-scoring.js') : null;
+
+async function score(game) {
+  if (localScoring) return (await localScoring).score(game);
+  const res = await fetch('/api/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(game) });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
 async function refresh() {
   save();
   clearTimeout(retry);
   const mine = ++latest;
   try {
     const players = playing().map(({ name, ...p }) => ({ ...p, spirit: state.spirits ? p.spirit : 0 }));
-    const res = await fetch('/api/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ side: state.side, players }) });
-    if (!res.ok) throw new Error(await res.text());
-    const data = await res.json();
+    const data = await score({ side: state.side, players });
     if (mine !== latest) return;
     results = data;
     offline.hidden = true;

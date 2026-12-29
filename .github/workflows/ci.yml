@@ -30,3 +30,9 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked
       - run: cargo test --all-targets --locked
+      # The App Store app builds src/scoring.rs to WebAssembly (wasm/); keep that working too.
+      - name: Scoring rules for the app (WebAssembly)
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo fmt --check --manifest-path wasm/Cargo.toml
+          cargo clippy --locked --release --manifest-path wasm/Cargo.toml --target wasm32-unknown-unknown
