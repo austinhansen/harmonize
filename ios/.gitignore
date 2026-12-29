@@ -1,0 +1,4 @@
+# Made by build-web.sh on each build.
+build/
+xcuserdata/
+DerivedData/
