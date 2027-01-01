@@ -72,7 +72,8 @@ With Rust installed, `cargo run` and `cargo test` work too.
   works out totals on the device. `wasm/` builds `src/scoring.rs` itself, so the rules exist once.
 - `ios/`: the iPhone and iPad app, with its original art in `ios/art/` (drawn by `dev/art/`) and
   its App Store listing and screenshots in `ios/AppStore/`.
-- `PRIVACY.md`: the privacy policy the App Store listing links to.
+- `site/`: the app's public site at https://harmonize.austinhansen.io, with the privacy policy the
+  App Store listing links to. `.github/workflows/pages.yml` publishes it to GitHub Pages.
 
 Harmonize is a private, unofficial fan tool. Harmonies and its artwork belong to their publisher,
 Libellud; the artwork in `static/assets/` comes from Libellud's official press kit and is used

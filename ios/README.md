@@ -56,7 +56,8 @@ What's ready:
   notes for the reviewer.
 - Screenshots for the 6.9" iPhone (1320×2868) and 13" iPad (2064×2752) in
   `AppStore/screenshots/`; App Store Connect scales them for smaller devices.
-- Privacy policy: `PRIVACY.md` in the repository, linked from the listing.
+- Privacy policy and support: the public site in `site/`, published by GitHub Pages to
+  https://harmonize.austinhansen.io (`/privacy`, `/#support`), linked from the listing.
 
 What's left, in order:
 
