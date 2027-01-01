@@ -11,7 +11,7 @@ settings:
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: 5.0
     # Set your team in Xcode (Signing & Capabilities) or here.
-    DEVELOPMENT_TEAM: ""
+    DEVELOPMENT_TEAM: H6BCG869S8
     CODE_SIGN_STYLE: Automatic
 targets:
   Harmonize:
