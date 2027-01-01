@@ -42,6 +42,7 @@ page's localStorage JSON), and forward the page's errors to Xcode's console.
 | `ios/art/*.webp` (landscapes, cards) | `dev/art/build.sh` | `dev/art/draw.mjs` |
 | App icon, launch-screen picture | `ios/make-assets.sh` | `dev/icons/full.svg`, the loading screen in `static/index.html` |
 | `AppStore/screenshots/` | `ios/screenshots.sh` | the app in the Simulator, with a sample game |
+| `AppStore/header.png`, `search.png` | `dev/art/store.sh` | the savanna art with the four animals |
 
 ## Submitting to the App Store
 
@@ -59,6 +60,8 @@ What's ready:
   iPhone set; `iPhone17ProMax` (1320×2868) for the optional "large display"; and
   `iPadPro13inchM5` (2064×2752) for "iPad 13" display". The "iPhone Duo" slot needs an iOS 27.1+
   simulator runtime, which isn't installed yet.
+- Optional "Header and Search Results" images (iOS 27): `AppStore/header.png` (3840×1646) and
+  `AppStore/search.png` (3840×2560), the animals kept inside Apple's safe area.
 - Privacy policy and support: the public site in `site/`, published by GitHub Pages to
   https://harmonize.austinhansen.io (`/privacy`, `/#support`), linked from the listing.
 
