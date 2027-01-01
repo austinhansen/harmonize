@@ -1,0 +1,57 @@
+/* The public site for the app: the same paper, colours and type as the app itself. */
+@font-face { font-family: Grandstander; src: url(/fonts/grandstander.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Figtree; src: url(/fonts/figtree.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
+:root { --ink: #33291c; --soft: #5e4f3a; --mist: #e2cead; --mist-deep: #d2bc9d; --spruce: #1d5c4a; --marigold: #f5bd3a; --display: Grandstander, 'Trebuchet MS', sans-serif; color-scheme: light; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--mist); color: var(--ink); font: 400 1.0625rem/1.55 Figtree, system-ui, sans-serif; }
+h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.1; text-wrap: balance; margin: 0; }
+p, ul { margin: 0; }
+a { color: var(--spruce); font-weight: 600; text-underline-offset: .18em; }
+a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+.inner { max-width: 52rem; margin: 0 auto; padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right)); }
+
+/* The savanna picture with the four animals, and the torn paper below it */
+.hero { position: relative; overflow: hidden; background: #e3c56a; }
+.hero .art { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: min(30rem, 60vh); object-fit: cover; object-position: 50% 0; }
+.hero.short .art { max-height: 11rem; }
+.edge { position: absolute; left: 0; bottom: -1px; width: 100%; height: 1.5rem; fill: var(--mist); }
+.critters { position: absolute; inset: 0; pointer-events: none; }
+.critter { position: absolute; bottom: 1rem; width: clamp(5.5rem, 20%, 12rem); translate: -50% 0; transform-origin: 50% 100%; animation: hop-in .75s var(--delay) both; }
+.critter svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 50% 100%; filter: drop-shadow(0 1px 0 rgb(60 35 10 / .35)); animation: idle 7s calc(var(--idle) + 1s) infinite; }
+@keyframes hop-in {
+  0% { transform: translateY(2.5rem) scale(.4); opacity: 0; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  45% { transform: translateY(-1.6rem) scale(.96, 1.06); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  68% { transform: none; } 76% { transform: scale(1.14, .84); } 88% { transform: translateY(-.3rem) scale(.96, 1.04); } 100% { transform: none; }
+}
+@keyframes idle { 0%, 86%, 100% { transform: none; } 89% { transform: scale(1.06, .92); } 93% { transform: translateY(-16%) scale(.97, 1.03); } 97% { transform: scale(1.04, .95); } }
+
+/* Home page */
+.intro { display: grid; grid-template-columns: auto 1fr; gap: 1rem 1.25rem; align-items: center; padding-block: 1.5rem 0; }
+.intro img { width: 5.5rem; height: 5.5rem; border-radius: 22.5%; box-shadow: 0 .4rem 1rem rgb(51 41 28 / .22); }
+.intro h1 { font-size: clamp(2rem, 7vw, 3rem); }
+.intro .lede { grid-column: 1 / -1; font-size: 1.2rem; max-width: 38rem; }
+.store { display: inline-block; margin-top: 1.25rem; padding: .7rem 1.2rem; border-radius: 999px; background: var(--ink); color: #fff; font: 700 1rem/1.2 var(--display); text-decoration: none; }
+.shots { display: flex; gap: 1rem; margin-top: 2rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .5rem; }
+.shots img { flex: none; width: min(15rem, 62vw); height: auto; border-radius: 1.5rem; scroll-snap-align: center; box-shadow: 0 .5rem 1.4rem rgb(51 41 28 / .25); }
+section { margin-top: 2.5rem; }
+section h2 { font-size: 1.6rem; margin-bottom: .6rem; }
+.features { padding-left: 1.2rem; display: grid; gap: .35rem; }
+.features li::marker { color: var(--spruce); }
+.card { background: var(--mist-deep); border-radius: 1.1rem; padding: 1.1rem 1.25rem; }
+.card p + p { margin-top: .6rem; }
+
+/* Privacy page */
+.policy { padding-block: 1.5rem 0; max-width: 40rem; }
+.policy h1 { font-size: clamp(2rem, 7vw, 2.75rem); }
+.policy .updated { color: var(--soft); margin-top: .3rem; }
+.policy h2 { font-size: 1.35rem; margin: 2rem 0 .5rem; }
+.policy p + p, .policy ul { margin-top: .6rem; }
+.policy ul { padding-left: 1.2rem; display: grid; gap: .4rem; }
+.back { display: inline-block; margin-top: 1rem; }
+
+footer { margin-top: 3.5rem; padding-block: 1.5rem max(2rem, env(safe-area-inset-bottom)); border-top: 2px solid var(--mist-deep); color: var(--soft); font-size: .92rem; }
+footer nav { display: flex; gap: 1.25rem; margin-bottom: .6rem; }
+footer p + p { margin-top: .4rem; }
+
+@media (prefers-reduced-motion: reduce) { .critter, .critter svg { animation: none; } }

@@ -9,3 +9,4 @@ deploy
 compose*.yaml
 ios
 wasm
+site
