@@ -63,9 +63,8 @@ What's left, in order:
 1. **Signing.** In Xcode, select the Harmonize target → Signing & Capabilities → Team, and pick
    your team. (Or set `DEVELOPMENT_TEAM` in `project.yml` and run `xcodegen`.) Automatic signing
    registers the App ID.
-2. **App Store Connect → Apps → +, New App.** Platform iOS; name "Harmonize: Score Pad" (it must
-   be unique on the store, so have a fallback such as "Harmonize Score Pad"); language English
-   (U.S.); bundle ID `io.austinhansen.harmonize`; SKU `harmonize`.
+2. **App Store Connect → Apps → +, New App.** Platform iOS; name "Harmonize Scorekeeper";
+   language English (U.S.); bundle ID `io.austinhansen.harmonize`; SKU `harmonize`.
 3. **Upload a build.** In Xcode choose Product → Archive (with "Any iOS Device" as the
    destination), then Distribute App → App Store Connect.
 4. **Fill in the listing** from `AppStore/metadata/`, and upload the screenshots.
