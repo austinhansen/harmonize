@@ -1,5 +1,5 @@
 import { celebrate, stopFireworks } from '/fireworks.js';
-import { SKIES, bird, field, house, icon, island, mountain, river, scene, spirit, tree } from '/scene.js';
+import { SKIES, bird, critter, field, house, icon, island, mountain, river, scene, spirit, tree } from '/scene.js';
 
 const app = document.getElementById('app');
 const offline = document.getElementById('offline');
@@ -102,6 +102,7 @@ function setAt(path, value) {
 }
 
 function go(view) {
+  if (view !== 'setup') onStage = 0; // so the animals hop back in on the way back
   state.view = view;
   render();
   scrollTo(0, 0);
@@ -109,11 +110,29 @@ function go(view) {
 
 /* ---------- setup ---------- */
 
+// One animal per player stands on the landing picture. Where each seat's animal stands, and
+// which way it faces: the first two meet in the middle, the others join at the sides.
+const SPOTS = [[38, false], [65, true], [13, false], [87, true]];
+let onStage = 0; // how many animals were standing after the last render
+let picked = null; // the choice just made, which gets a little bounce
+
+function critters() {
+  const all = Math.max(state.count, onStage);
+  return Array.from({ length: all }, (_, i) => {
+    const [x, left] = SPOTS[i];
+    const how = i >= state.count ? 'out' : i >= onStage ? 'in' : '';
+    const delay = how === 'in' ? (i - onStage) * 0.12 : 0;
+    return `<i class="critter ${how}" style="left:${x}%;--delay:${delay}s;--idle:${i * 1.9}s">${critter(i, left)}</i>`;
+  }).join('');
+}
+
 function renderSetup() {
   const started = hasScores();
+  const before = onStage;
   app.innerHTML = `
     <header class="hero landing" data-seat="0">
-      <div class="picture"><img class="art" src="/assets/sky-0.webp" alt="" width="1920" height="1080"></div>
+      <div class="picture"><img class="art" src="/assets/sky-0.webp" alt="" width="1920" height="1080">
+        <div class="critters${document.getElementById('splash') ? ' waiting' : ''}" aria-hidden="true">${critters()}</div></div>
     </header>
     <form class="setup" id="setup">
       ${edge('valley')}
@@ -123,7 +142,7 @@ function renderSetup() {
           <div class="pick count">${[2, 3, 4].map((n) => `<label><input type="radio" name="count" value="${n}" ${state.count === n ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>
         </fieldset>
         <fieldset><legend>Who's playing?</legend>
-          <div class="names">${playing().map((p, i) => `<label class="name" data-seat="${i}"><span class="chip" data-scene="${i}"></span><input name="player" data-player="${i}" value="${esc(p.name)}" placeholder="Player ${i + 1}" maxlength="16" autocomplete="off" autocapitalize="words" enterkeyhint="next" aria-label="Name of player ${i + 1}"></label>`).join('')}</div>
+          <div class="names">${playing().map((p, i) => `<label class="name${before && i >= before ? ' arrive' : ''}" data-seat="${i}"><span class="chip" data-scene="${i}"></span><input name="player" data-player="${i}" value="${esc(p.name)}" placeholder="Player ${i + 1}" maxlength="16" autocomplete="off" autocapitalize="words" enterkeyhint="next" aria-label="Name of player ${i + 1}"></label>`).join('')}</div>
         </fieldset>
         <fieldset><legend>Which side of the boards?</legend>
           <div class="pick side">
@@ -138,6 +157,10 @@ function renderSetup() {
         </div>
       </div>
     </form>`;
+  onStage = state.count;
+  for (const gone of app.querySelectorAll('.critter.out')) gone.addEventListener('animationend', () => gone.remove(), { once: true });
+  if (picked) app.querySelector(picked)?.parentElement.classList.add('pop');
+  picked = null;
   paintScenes();
 }
 
@@ -333,6 +356,7 @@ app.addEventListener('change', (e) => {
   else return;
   results = null;
   clearCubes();
+  picked = name === 'spirits' ? null : `[name=${name}][value="${value}"]`;
   renderSetup();
   save();
   app.querySelector(name === 'spirits' ? '[name=spirits]' : `[name=${name}][value="${value}"]`).focus({ preventScroll: true });
@@ -353,6 +377,7 @@ if (splash) {
   const ready = Promise.all([document.fonts.ready, ...pictures]);
   Promise.race([ready, new Promise((r) => setTimeout(r, 2500))]).then(() => {
     splash.classList.add('gone');
+    app.querySelector('.critters')?.classList.remove('waiting');
     setTimeout(() => splash.remove(), 400);
   });
 }

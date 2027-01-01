@@ -203,3 +203,41 @@ tfoot td, tfoot th { font: 800 1.35rem/1.2 var(--display); padding-top: .7rem; }
   .stepper button:enabled:hover { background: #d8bd93; }
 }
 @media (prefers-reduced-motion: reduce) { .grow { animation: none; } }
+
+/* The players' animals on the landing picture: they hop in as players join, hop away as they
+   leave, and now and then give a little hop while they wait. */
+.critters { position: absolute; inset: 0; pointer-events: none; }
+.critter { position: absolute; bottom: .9rem; width: clamp(5.5rem, 22%, 11rem); translate: -50% 0; transform-origin: 50% 100%; }
+.critter svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 50% 100%; filter: drop-shadow(0 1px 0 rgb(60 35 10 / .35)); animation: idle 7s var(--idle) infinite; }
+.critter.in { animation: hop-in .75s var(--delay) both; }
+.critter.out { animation: hop-out .45s ease-in both; }
+.critters.waiting .critter, .critters.waiting svg { animation-play-state: paused; }
+@keyframes hop-in {
+  0% { transform: translateY(2.5rem) scale(.4); opacity: 0; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  45% { transform: translateY(-1.6rem) scale(.96, 1.06); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  68% { transform: none; }
+  76% { transform: scale(1.14, .84); }
+  88% { transform: translateY(-.3rem) scale(.96, 1.04); }
+  100% { transform: none; }
+}
+@keyframes hop-out {
+  35% { transform: translateY(-1.2rem) scale(.95, 1.05); opacity: 1; }
+  100% { transform: translateY(2.5rem) scale(.4); opacity: 0; }
+}
+@keyframes idle {
+  0%, 86%, 100% { transform: none; }
+  89% { transform: scale(1.06, .92); }
+  93% { transform: translateY(-16%) scale(.97, 1.03); }
+  97% { transform: scale(1.04, .95); }
+}
+
+/* A choice just made gives a little bounce; a new player's name row slides in. */
+.pick label.pop span { animation: pop .42s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes pop { 0% { transform: scale(.88); } }
+.name.arrive { animation: arrive .35s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(-.5rem); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .critter, .critter svg, .pick label.pop span, .name.arrive { animation: none !important; }
+  .critter.out { display: none; }
+}
