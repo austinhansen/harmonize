@@ -54,8 +54,11 @@ What's ready:
 - Listing text in `AppStore/metadata/` (laid out for `fastlane deliver`, or to copy in by hand):
   name, subtitle, description, keywords, promotional text, URLs, categories, copyright and
   notes for the reviewer.
-- Screenshots for the 6.9" iPhone (1320×2868) and 13" iPad (2064×2752) in
-  `AppStore/screenshots/`; App Store Connect scales them for smaller devices.
+- Screenshots in `AppStore/screenshots/`, one folder per App Store Connect slot:
+  `iPhone17Pro` (1206×2622) for "iPhone with Dynamic Island (medium display)", the required
+  iPhone set; `iPhone17ProMax` (1320×2868) for the optional "large display"; and
+  `iPadPro13inchM5` (2064×2752) for "iPad 13" display". The "iPhone Duo" slot needs an iOS 27.1+
+  simulator runtime, which isn't installed yet.
 - Privacy policy and support: the public site in `site/`, published by GitHub Pages to
   https://harmonize.austinhansen.io (`/privacy`, `/#support`), linked from the listing.
 

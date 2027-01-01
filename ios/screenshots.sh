@@ -1,10 +1,12 @@
 #!/bin/sh
-# Takes the App Store screenshots: the app on a 6.9" iPhone and a 13" iPad in the Simulator,
+# Takes the App Store screenshots: the app on a 6.3" and a 6.9" iPhone (App Store Connect's
+# "medium" and "large display" iPhones with Dynamic Island) and a 13" iPad in the Simulator,
 # started from a sample game in each state (Debug builds read it from HARMONIZE_DEMO).
 # Writes AppStore/screenshots/<device>/*.png. Needs Xcode with those simulators installed.
+# DEVICES="iPhone 17 Pro" ios/screenshots.sh takes just one device's set.
 set -e
 cd "$(dirname "$0")"
-devices="iPhone 17 Pro Max|iPad Pro 13-inch (M5)"
+devices=${DEVICES:-"iPhone 17 Pro|iPhone 17 Pro Max|iPad Pro 13-inch (M5)"}
 out=AppStore/screenshots
 built=/tmp/harmonize-screenshots
 
