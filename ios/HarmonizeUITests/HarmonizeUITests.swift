@@ -46,4 +46,21 @@ final class HarmonizeUITests: XCTestCase {
         again.launch()
         XCTAssertTrue(again.textFields["Name of player 3"].waitForExistence(timeout: 15), "the game wasn't kept")
     }
+
+    /// A game that reached the results is over: the next launch starts a new one.
+    func testStartsFreshAfterAFinishedGame() {
+        let app = XCUIApplication()
+        let robin = Self.player("Robin", #""trees":[1,2,2],"fields":2"#)
+        app.launchEnvironment["HARMONIZE_DEMO"] = Self.game(view: "results", count: 3, players: [robin] + Self.blank.dropFirst())
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Robin wins"].waitForExistence(timeout: 15), "the finished game isn't shown")
+
+        app.terminate()
+        let again = XCUIApplication()
+        again.launch()
+        let name = again.textFields["Name of player 1"]
+        XCTAssertTrue(name.waitForExistence(timeout: 15), "didn't open on the setup screen")
+        XCTAssertNotEqual(name.value as? String, "Robin", "the last game's players are still there")
+        XCTAssertTrue(again.textFields["Name of player 3"].exists, "the player count wasn't kept")
+    }
 }

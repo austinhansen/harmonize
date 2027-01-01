@@ -14,6 +14,10 @@ let state = { view: 'setup', count: 2, active: 0, side: 'A', spirits: false, pla
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY));
   if (saved?.players?.length === 4) state = { ...state, ...saved, players: saved.players.map((p) => ({ ...blankPlayer(), ...p })) };
+  // A game left on the results screen is finished: open on a fresh setup screen, keeping only the
+  // table's choices (player count, board side, spirit cards), not the players or their scores. (The
+  // app's screenshots and tests open on a seeded game, marked by sessionStorage.demo, and keep it.)
+  if (state.view === 'results' && !sessionStorage.demo) state = { ...state, view: 'setup', active: 0, players: [0, 1, 2, 3].map(blankPlayer) };
 } catch { /* unreadable or blocked storage: start fresh */ }
 
 let results = null;
