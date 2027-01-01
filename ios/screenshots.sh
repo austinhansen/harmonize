@@ -15,7 +15,7 @@ app="$built/Build/Products/Debug-iphonesimulator/Harmonize.app"
 player() { # name trees mountains fields buildings river islands animals spirit
   printf '{"name":"%s","trees":%s,"mountains":%s,"fields":%s,"buildings":%s,"river":%s,"islands":%s,"animals":%s,"spirit":%s,"cubes":null}' "$@"
 }
-players="$(player Robin '[1,2,2]' '[1,1,2]' 2 2 6 3 '[5,11,16,9]' 14),$(player Sam '[2,1,1]' '[0,2,1]' 3 1 4 4 '[8,12,10]' 8),$(player Emma '[0,2,3]' '[2,0,0]' 1 3 7 2 '[4,13,15,6,9]' 0),$(player Mike '[1,1,1]' '[1,1,1]' 2 0 5 5 '[7,7]' 10)"
+players="$(player Brooke '[1,2,2]' '[1,1,2]' 2 2 6 3 '[5,11,16,9]' 14),$(player Sam '[2,1,1]' '[0,2,1]' 3 1 4 4 '[8,12,10]' 8),$(player Emma '[1,1,1]' '[1,1,1]' 2 0 5 5 '[7,7]' 10),$(player Mike '[0,2,3]' '[2,0,0]' 1 3 7 2 '[4,13,15,6,9]' 0)"
 game() { # view active
   printf '{"view":"%s","count":4,"active":%s,"side":"A","spirits":true,"players":[%s]}' "$1" "$2" "$players"
 }
